@@ -1,0 +1,1779 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MS // ÖN MUHASEBE — Cari & Finans Jurnali</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Supabase JS v2 SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            stoneBg: '#F7F6F2',
+            stoneSurface: '#EFECE6',
+            stoneHover: '#EAE6DF',
+            ink: '#111111',
+            inkMuted: '#686661',
+            borderLine: '#DCD9D0',
+            accent: '#E04F33',
+            accentHover: '#C43D23',
+            statusOk: '#15803D',
+            statusWarn: '#B45309'
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background-color: #F7F6F2;
+      color: #111111;
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .kbd-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      line-height: 1;
+      padding: 2px 5px;
+      border: 1px solid currentColor;
+      border-radius: 2px;
+      opacity: 0.75;
+      margin-left: 6px;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #F7F6F2; }
+    ::-webkit-scrollbar-thumb { background: #C7C3B8; border-radius: 2px; }
+    ::-webkit-scrollbar-thumb:hover { background: #9E9A8E; }
+
+    /* Yazdırma / PDF Görünümü */
+    @media print {
+      .no-print { display: none !important; }
+      body { background-color: #FFFFFF !important; }
+      .print-full { border: none !important; width: 100% !important; max-width: 100% !important; padding: 0 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-accent selection:text-white">
+
+  <!-- ========================================================= -->
+  <!-- ÜST NAVİGASYON & KOMUT ÇUBUĞU                             -->
+  <!-- ========================================================= -->
+  <header class="border-b border-borderLine bg-stoneBg sticky top-0 z-30 no-print">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <!-- Sol: Marka Logosu & Canlı Veritabanı Durumu -->
+      <div class="flex items-center gap-4">
+        <div class="flex items-center gap-2 select-none">
+          <span class="w-3 h-3 bg-ink inline-block rounded-[2px]"></span>
+          <span class="font-mono font-bold tracking-wider text-sm uppercase">MS // ÖN MUHASEBE</span>
+        </div>
+
+        <!-- Canlı Bağlantı Rozeti -->
+        <button onclick="openDbSettingsModal()" id="dbStatusPill"
+          class="px-2.5 py-1 text-[11px] font-mono border border-statusWarn/50 bg-statusWarn/10 text-statusWarn rounded-[2px] flex items-center gap-1.5 hover:border-ink transition-colors">
+          <span id="dbStatusDot">○</span>
+          <span id="dbStatusText">YEREL MOD (OFFLINE)</span>
+        </button>
+      </div>
+
+      <!-- Sağ: Veritabanı Ayarları & Veri Araçları -->
+      <div class="flex items-center gap-1.5 sm:gap-2 text-xs font-mono">
+        <button onclick="openDbSettingsModal()"
+          class="px-2.5 py-1.5 border border-ink bg-white hover:bg-stoneSurface text-ink rounded-[2px] transition-colors flex items-center gap-1.5 font-semibold">
+          <span>Veritabanı</span>
+        </button>
+        <button onclick="exportCSV()" title="Excel uyumlu CSV olarak indir"
+          class="hidden sm:inline-flex px-2.5 py-1.5 border border-borderLine bg-stoneBg hover:bg-stoneSurface text-ink rounded-[2px] transition-colors">
+          CSV İndir
+        </button>
+        <button onclick="exportJSON()" title="JSON yedeği indir"
+          class="hidden md:inline-flex px-2.5 py-1.5 border border-borderLine bg-stoneBg hover:bg-stoneSurface text-ink rounded-[2px] transition-colors">
+          Yedekle (JSON)
+        </button>
+        <label title="JSON yedeği yükle"
+          class="hidden md:inline-flex px-2.5 py-1.5 border border-borderLine bg-stoneBg hover:bg-stoneSurface text-ink rounded-[2px] transition-colors cursor-pointer">
+          Yükle (JSON)
+          <input type="file" id="importJsonInput" accept=".json" onchange="importJSON(event)" class="hidden" />
+        </label>
+      </div>
+    </div>
+
+    <!-- Alt Şerit: Komut / Arama Çubuğu & Sekmeler -->
+    <div class="border-t border-borderLine bg-stoneSurface/40">
+      <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-2 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+        <!-- Sekmeler -->
+        <nav class="flex items-center gap-1 overflow-x-auto" aria-label="Ana Sekmeler">
+          <button onclick="switchTab('journal')" id="tab-btn-journal"
+            class="tab-btn px-3 py-1.5 text-xs font-mono whitespace-nowrap rounded-[2px] border border-transparent transition-colors">
+            [1] Fatura Finans Jurnali
+          </button>
+          <button onclick="switchTab('accounts')" id="tab-btn-accounts"
+            class="tab-btn px-3 py-1.5 text-xs font-mono whitespace-nowrap rounded-[2px] border border-transparent transition-colors">
+            [2] Cari Kartlar
+          </button>
+          <button onclick="switchTab('statement')" id="tab-btn-statement"
+            class="tab-btn px-3 py-1.5 text-xs font-mono whitespace-nowrap rounded-[2px] border border-transparent transition-colors">
+            [3] Cari Ekstre (Detay)
+          </button>
+        </nav>
+
+        <!-- Hızlı Arama / Sorgu Kutusu -->
+        <div class="relative flex-1 max-w-md flex items-center bg-white border border-borderLine focus-within:border-ink rounded-[2px] px-2.5 py-1">
+          <span class="text-accent font-mono text-xs mr-2 select-none">▶</span>
+          <input type="text" id="globalSearchInput" oninput="handleSearch(this.value)"
+            placeholder="cari adı, kodu, evrak no veya açıklama ara..."
+            class="w-full bg-transparent text-xs font-mono text-ink placeholder-inkMuted focus:outline-none" />
+          <button id="clearSearchBtn" onclick="clearSearch()" class="hidden text-[10px] font-mono px-1.5 py-0.5 border border-borderLine text-inkMuted hover:text-ink rounded-[2px] ml-1.5">
+            ESC
+          </button>
+          <span id="searchShortcutHint" class="text-[10px] font-mono px-1.5 py-0.5 border border-borderLine text-inkMuted rounded-[2px] ml-1.5 select-none">
+            /
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- ANA İÇERİK ALANI                                          -->
+  <!-- ========================================================= -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5 print-full">
+
+    <!-- Bildirim Çubuğu -->
+    <div id="toastBanner" class="hidden px-4 py-2.5 border border-ink bg-white font-mono text-xs flex items-center justify-between rounded-[2px] no-print">
+      <div class="flex items-center gap-2">
+        <span id="toastDot" class="w-2 h-2 rounded-full bg-statusOk inline-block"></span>
+        <span id="toastMessage">Hazır.</span>
+      </div>
+      <button onclick="hideToast()" class="text-inkMuted hover:text-ink ml-4">✕</button>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- ÖZET METRİK ŞERİDİ (4 Endüstriyel Kutu)                   -->
+    <!-- ========================================================= -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-borderLine bg-white rounded-[2px] divide-y sm:divide-y-0 sm:divide-x divide-borderLine no-print">
+      <div class="p-3.5">
+        <div class="flex items-center justify-between text-[11px] font-mono text-inkMuted uppercase">
+          <span>Toplam Alacak Bakiyesi</span>
+          <span class="text-statusOk">● ALACAK</span>
+        </div>
+        <div id="kpi-receivables" class="text-lg sm:text-xl font-mono-num font-semibold mt-1.5 text-ink">0,00 TRY</div>
+        <div id="kpi-receivables-sub" class="text-[11px] font-mono text-inkMuted mt-0.5">Müşterilerden net alacak</div>
+      </div>
+
+      <div class="p-3.5">
+        <div class="flex items-center justify-between text-[11px] font-mono text-inkMuted uppercase">
+          <span>Toplam Borç Bakiyesi</span>
+          <span class="text-accent">▲ BORÇ</span>
+        </div>
+        <div id="kpi-payables" class="text-lg sm:text-xl font-mono-num font-semibold mt-1.5 text-ink">0,00 TRY</div>
+        <div id="kpi-payables-sub" class="text-[11px] font-mono text-inkMuted mt-0.5">Tedarikçilere net borç</div>
+      </div>
+
+      <div class="p-3.5">
+        <div class="flex items-center justify-between text-[11px] font-mono text-inkMuted uppercase">
+          <span>Net Nakit / Bakiye Durumu</span>
+          <span>◆ NET</span>
+        </div>
+        <div id="kpi-net" class="text-lg sm:text-xl font-mono-num font-semibold mt-1.5 text-ink">0,00 TRY</div>
+        <div id="kpi-counts" class="text-[11px] font-mono text-inkMuted mt-0.5">0 Cari · 0 Hareket</div>
+      </div>
+
+      <div class="p-3.5">
+        <div class="flex items-center justify-between text-[11px] font-mono text-inkMuted uppercase">
+          <span>Vadesi Geçmiş / Yaklaşan</span>
+          <span class="text-statusWarn">◇ VADE</span>
+        </div>
+        <div id="kpi-due-count" class="text-lg sm:text-xl font-mono-num font-semibold mt-1.5 text-ink">0 İşlem</div>
+        <div id="kpi-due-sub" class="text-[11px] font-mono text-inkMuted mt-0.5">7 gün içinde veya geçmiş vade</div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SEKME 1: FATURA FİNANS JURNALİ                            -->
+    <!-- ========================================================= -->
+    <section id="view-journal" class="space-y-3.5">
+      <!-- Üst Aksiyon ve Filtre Çubuğu -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-borderLine pb-3">
+        <div>
+          <div class="text-[11px] font-mono uppercase tracking-wider text-inkMuted">HAREKET DEFTERİ · JURNAL</div>
+          <h1 class="text-lg font-semibold tracking-tight">Fatura Finans Jurnali</h1>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- İşlem Cinsi Filtresi -->
+          <select id="filterJrnType" onchange="renderJournalTable()"
+            class="px-2.5 py-1.5 text-xs font-mono border border-borderLine bg-white rounded-[2px] focus:outline-none focus:border-ink">
+            <option value="ALL">Tüm İşlem Cinsleri</option>
+            <option value="Satış Faturası">Satış Faturası</option>
+            <option value="Alış Faturası">Alış Faturası</option>
+            <option value="Tahsilat">Tahsilat</option>
+            <option value="Nakit Tahsilat">Nakit Tahsilat</option>
+            <option value="Ödeme">Ödeme</option>
+            <option value="Nakit Ödeme">Nakit Ödeme</option>
+          </select>
+
+          <!-- Tarih Aralığı -->
+          <div class="flex items-center gap-1 bg-white border border-borderLine rounded-[2px] px-2 py-1 text-xs font-mono">
+            <input type="date" id="filterJrnStart" onchange="renderJournalTable()" title="Başlangıç Tarihi" class="bg-transparent focus:outline-none text-[11px]" />
+            <span class="text-inkMuted">→</span>
+            <input type="date" id="filterJrnEnd" onchange="renderJournalTable()" title="Bitiş Tarihi" class="bg-transparent focus:outline-none text-[11px]" />
+          </div>
+
+          <!-- Yeni Hareket Butonu -->
+          <button onclick="openJournalModal()"
+            class="px-3.5 py-1.5 text-xs font-mono bg-ink hover:bg-accent text-white transition-colors rounded-[2px] flex items-center">
+            + Yeni Hareket <span class="kbd-badge border-white/50">N</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Jurnal Tablosu -->
+      <div class="border border-borderLine bg-white rounded-[2px] overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-borderLine bg-stoneSurface/70 text-[11px] font-mono uppercase text-inkMuted">
+              <th class="py-2.5 px-3 font-medium">Tarih</th>
+              <th class="py-2.5 px-3 font-medium">Fatura / Evrak No</th>
+              <th class="py-2.5 px-3 font-medium">Cari Adı</th>
+              <th class="py-2.5 px-3 font-medium">İşlem Cinsi</th>
+              <th class="py-2.5 px-3 font-medium text-right">Matrah (KDV'siz)</th>
+              <th class="py-2.5 px-3 font-medium text-center">KDV %</th>
+              <th class="py-2.5 px-3 font-medium text-right">Borç (TL)</th>
+              <th class="py-2.5 px-3 font-medium text-right">Alacak (TL)</th>
+              <th class="py-2.5 px-3 font-medium">Vade Tarihi</th>
+              <th class="py-2.5 px-3 font-medium">Açıklama</th>
+              <th class="py-2.5 px-3 font-medium text-right">Sil</th>
+            </tr>
+          </thead>
+          <tbody id="journalTableBody" class="divide-y divide-borderLine text-xs font-mono">
+            <!-- Dinamik satırlar -->
+          </tbody>
+          <tfoot id="journalTableFoot" class="hidden border-t-2 border-ink bg-stoneSurface/50 text-xs font-mono-num font-semibold">
+            <tr>
+              <td colspan="4" class="py-2.5 px-3 uppercase">Toplam</td>
+              <td id="foot-jrn-matrah" class="py-2.5 px-3 text-right">0,00 TRY</td>
+              <td></td>
+              <td id="foot-jrn-borc" class="py-2.5 px-3 text-right">0,00 TRY</td>
+              <td id="foot-jrn-alacak" class="py-2.5 px-3 text-right">0,00 TRY</td>
+              <td colspan="3"></td>
+            </tr>
+          </tfoot>
+        </table>
+
+        <!-- Boş Durum -->
+        <div id="journalEmptyState" class="py-16 px-4 text-center">
+          <div class="font-mono text-xs text-inkMuted uppercase mb-1">[ JURNAL KAYDI BULUNMUYOR ]</div>
+          <p class="text-sm text-ink mb-4">Henüz fatura, tahsilat veya ödeme hareketi girilmedi.</p>
+          <button onclick="openJournalModal()"
+            class="px-4 py-2 text-xs font-mono bg-ink text-white hover:bg-accent transition-colors rounded-[2px]">
+            + Yeni Hareket Gir <span class="kbd-badge border-white/50">N</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SEKME 2: CARİ KARTLAR                                     -->
+    <!-- ========================================================= -->
+    <section id="view-accounts" class="hidden space-y-3.5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-borderLine pb-3">
+        <div>
+          <div class="text-[11px] font-mono uppercase tracking-wider text-inkMuted">ANA HESAP PLANI · CARİLER</div>
+          <h1 class="text-lg font-semibold tracking-tight">Cari Kartlar</h1>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="filterAccType" onchange="renderAccountsTable()"
+            class="px-2.5 py-1.5 text-xs font-mono border border-borderLine bg-white rounded-[2px] focus:outline-none focus:border-ink">
+            <option value="ALL">Tümü (Tip)</option>
+            <option value="Müşteri">Müşteri</option>
+            <option value="Tedarikçi">Tedarikçi</option>
+            <option value="Fasoncu">Fasoncu</option>
+          </select>
+
+          <button onclick="openAccountModal()"
+            class="px-3.5 py-1.5 text-xs font-mono bg-ink hover:bg-accent text-white transition-colors rounded-[2px] flex items-center">
+            + Yeni Cari Kart <span class="kbd-badge border-white/50">C</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Cari Kartlar Tablosu -->
+      <div class="border border-borderLine bg-white rounded-[2px] overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-borderLine bg-stoneSurface/70 text-[11px] font-mono uppercase text-inkMuted">
+              <th class="py-2.5 px-3 font-medium">Cari Kodu</th>
+              <th class="py-2.5 px-3 font-medium">Firma / Cari Adı</th>
+              <th class="py-2.5 px-3 font-medium">Cari Tipi</th>
+              <th class="py-2.5 px-3 font-medium text-right">Başlangıç Bakiyesi</th>
+              <th class="py-2.5 px-3 font-medium text-right">Toplam Borç</th>
+              <th class="py-2.5 px-3 font-medium text-right">Toplam Alacak</th>
+              <th class="py-2.5 px-3 font-medium text-right">Güncel Bakiye</th>
+              <th class="py-2.5 px-3 font-medium text-center">Vade Günü</th>
+              <th class="py-2.5 px-3 font-medium text-right">İşlem</th>
+            </tr>
+          </thead>
+          <tbody id="accountsTableBody" class="divide-y divide-borderLine text-xs font-mono">
+            <!-- Dinamik satırlar -->
+          </tbody>
+          <tfoot id="accountsTableFoot" class="hidden border-t-2 border-ink bg-stoneSurface/50 text-xs font-mono-num font-semibold">
+            <tr>
+              <td colspan="3" class="py-2.5 px-3 uppercase">Genel Toplam</td>
+              <td id="foot-acc-opening" class="py-2.5 px-3 text-right">0,00 TRY</td>
+              <td id="foot-acc-borc" class="py-2.5 px-3 text-right">0,00 TRY</td>
+              <td id="foot-acc-alacak" class="py-2.5 px-3 text-right">0,00 TRY</td>
+              <td id="foot-acc-bakiye" class="py-2.5 px-3 text-right">0,00 TRY</td>
+              <td colspan="2"></td>
+            </tr>
+          </tfoot>
+        </table>
+
+        <!-- Boş Durum -->
+        <div id="accountsEmptyState" class="py-16 px-4 text-center">
+          <div class="font-mono text-xs text-inkMuted uppercase mb-1">[ CARİ KART KAYDI YOK ]</div>
+          <p class="text-sm text-ink mb-4">Henüz müşteri, tedarikçi veya fasoncu kartı oluşturulmadı.</p>
+          <button onclick="openAccountModal()"
+            class="px-4 py-2 text-xs font-mono bg-ink text-white hover:bg-accent transition-colors rounded-[2px]">
+            + Yeni Cari Kart Oluştur <span class="kbd-badge border-white/50">C</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SEKME 3: CARİ EKSTRE (DETAY & YÜRÜYEN BAKİYE)             -->
+    <!-- ========================================================= -->
+    <section id="view-statement" class="hidden space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-borderLine pb-3 no-print">
+        <div>
+          <div class="text-[11px] font-mono uppercase tracking-wider text-inkMuted">HESAP HAREKET DÖKÜMÜ</div>
+          <h1 class="text-lg font-semibold tracking-tight">Cari Ekstre (Detay)</h1>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="statementAccountSelect" onchange="renderStatementView()"
+            class="px-3 py-1.5 text-xs font-mono border border-ink bg-white rounded-[2px] focus:outline-none min-w-[260px]">
+            <option value="">-- Ekstre için Cari Seçiniz --</option>
+          </select>
+
+          <button onclick="window.print()"
+            class="px-3 py-1.5 text-xs font-mono border border-borderLine bg-white hover:bg-stoneSurface text-ink rounded-[2px] transition-colors">
+            Yazdır / PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- Ekstre İçerik Alanı -->
+      <div id="statementContainer" class="border border-borderLine bg-white rounded-[2px] p-4 sm:p-6">
+        <div class="py-14 text-center font-mono text-xs text-inkMuted">
+          Ekstresini görüntülemek için yukarıdan bir cari kart seçin.
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Alt Bilgi -->
+  <footer class="border-t border-borderLine bg-stoneBg py-2.5 px-4 sm:px-6 text-[11px] font-mono text-inkMuted no-print">
+    <div class="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div>MS // ÖN MUHASEBE · Hibrit PostgreSQL (Supabase) + Yerel Önbellek</div>
+      <div class="flex flex-wrap items-center gap-3">
+        <span>[1] Jurnal</span>
+        <span>[2] Cariler</span>
+        <span>[3] Ekstre</span>
+        <span>[N] Yeni Hareket</span>
+        <span>[C] Yeni Cari</span>
+        <span>[/] Ara</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: VERİTABANI AYARLARI (SUPABASE)                   -->
+  <!-- ========================================================= -->
+  <div id="dbSettingsModal" class="hidden fixed inset-0 z-50 bg-ink/50 flex items-center justify-center p-4 no-print">
+    <div class="bg-stoneBg border border-ink w-full max-w-lg rounded-[2px] overflow-hidden">
+      <div class="px-4 py-3 border-b border-borderLine bg-stoneSurface flex items-center justify-between">
+        <span class="font-mono text-xs font-bold uppercase">Veritabanı Ayarları (Supabase PostgreSQL)</span>
+        <button onclick="closeDbSettingsModal()" class="text-xs font-mono px-1.5 py-0.5 border border-borderLine hover:border-ink rounded-[2px]">ESC</button>
+      </div>
+
+      <form onsubmit="saveSupabaseSettings(event)" class="p-4 space-y-3.5 text-xs font-mono">
+        <div class="p-3 bg-white border border-borderLine rounded-[2px] text-[11px] leading-relaxed text-inkMuted">
+          Supabase panelinizdeki <strong class="text-ink">Project Settings → API</strong> bölümünden aldığınız <strong class="text-ink">anon / public</strong> anahtarını yapıştırıp bağlanın. Bağlantı kurulduğunda tüm cihazlarınız aynı veritabanını kullanır.
+        </div>
+
+        <div>
+          <label class="block text-inkMuted mb-1 uppercase text-[11px]">Project URL *</label>
+          <input type="url" id="sbUrlInput" required
+            value="https://dlkzvcayxogqiyfabewh.supabase.co"
+            placeholder="https://dlkzvcayxogqiyfabewh.supabase.co"
+            class="w-full px-3 py-2 bg-white border border-borderLine focus:border-ink focus:outline-none rounded-[2px]" />
+        </div>
+
+        <div>
+          <label class="block text-inkMuted mb-1 uppercase text-[11px]">API Key (anon / public) *</label>
+          <input type="password" id="sbKeyInput" required
+            placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+            class="w-full px-3 py-2 bg-white border border-borderLine focus:border-ink focus:outline-none rounded-[2px]" />
+          <div class="flex items-center justify-between mt-1">
+            <label class="inline-flex items-center gap-1.5 text-[11px] text-inkMuted cursor-pointer">
+              <input type="checkbox" onchange="toggleKeyVisibility(this.checked)" /> Anahtarı göster
+            </label>
+            <button type="button" onclick="disconnectSupabase()" class="text-[11px] text-accent underline hover:text-ink">
+              Bağlantıyı Kes (Yerel Moda Dön)
+            </button>
+          </div>
+        </div>
+
+        <!-- Yerel Verileri Buluta Aktarma Butonu -->
+        <div class="pt-2 border-t border-borderLine flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <button type="button" onclick="syncLocalCacheToSupabase()"
+            class="px-3 py-1.5 border border-ink bg-white hover:bg-stoneSurface text-ink rounded-[2px] text-[11px]">
+            ↑ Yerel Verileri Buluta Aktar
+          </button>
+
+          <div class="flex items-center justify-end gap-2">
+            <button type="button" onclick="closeDbSettingsModal()"
+              class="px-3 py-1.5 border border-borderLine bg-white hover:bg-stoneSurface rounded-[2px]">
+              Kapat
+            </button>
+            <button type="submit" id="sbSaveBtn"
+              class="px-4 py-1.5 bg-ink text-white hover:bg-accent transition-colors rounded-[2px]">
+              Bağlan & Kaydet ↵
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: YENİ HAREKET (FATURA / TAHSİLAT / ÖDEME)         -->
+  <!-- ========================================================= -->
+  <div id="journalModal" class="hidden fixed inset-0 z-50 bg-ink/50 flex items-center justify-center p-4 no-print">
+    <div class="bg-stoneBg border border-ink w-full max-w-xl rounded-[2px] overflow-hidden">
+      <div class="px-4 py-3 border-b border-borderLine bg-stoneSurface flex items-center justify-between">
+        <span class="font-mono text-xs font-bold uppercase">+ Yeni Fatura / Finans Hareketi</span>
+        <button onclick="closeJournalModal()" class="text-xs font-mono px-1.5 py-0.5 border border-borderLine hover:border-ink rounded-[2px]">ESC</button>
+      </div>
+
+      <form id="journalForm" onsubmit="saveJournalEntry(event)" class="p-4 space-y-3.5 text-xs font-mono">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-inkMuted mb-1 uppercase text-[11px]">Tarih *</label>
+            <input type="date" id="jrnDate" required onchange="recalculateDueDate()"
+              class="w-full px-3 py-2 bg-white border border-borderLine focus:border-ink focus:outline-none rounded-[2px]" />
+          </div>
+          <div>
+            <label class="block text-inkMuted mb-1 uppercase text-[11px]">Fatura / Evrak No</label>
+            <input type="text" id="jrnDocNo" placeholder="ör. GIB2026000000105"
+              class="w-full px-3 py-2 bg-white border border-borderLine focus:border-ink focus:outline-none rounded-[2px]" />
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-inkMuted uppercase text-[11px]">Cari Seçimi *</label>
+            <button type="button" onclick="openAccountModal()" class="text-[11px] text-accent underline hover:text-ink">
+              + Yeni Cari Kart Ekle
+            </button>
+          </div>
+          <select id="jrnAccountId" required onchange="recalculateDueDate()"
+            class="w-full px-3 py-2 bg-white border border-borderLine focus:border-ink focus:outline-none rounded-[2px]">
+            <option value="">-- Cari Seçiniz --</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-inkMuted mb-1 uppercase text-[11px]">İşlem Cinsi *</label>
+            <select id="jrnType" onchange="onJournalTypeChange()"
+              class="w-full px-3 py-2 bg-white border border-borderLine focus:border-ink focus:outline-none rounded-[2px]">
+              <option value="Satış Faturası">Satış Faturası</option>
+              <option value="Alış Faturası">Alış Faturası</option>
+              <option value="Tahsilat">Tahsilat</option>
+              <option value="Nakit Tahsilat">Nakit Tahsilat</option>
+              <option value="Ödeme">Ödeme</option>
+              <option value="Nakit Ödeme">Nakit Ödeme</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-inkMuted mb-1 uppercase text-[11px]">Matrah / Tutar (TL) *</label>
+            <input type="number" step="0.01" min="0.01" id="jrnMatrah" required placeholder="0.00" oninput="updateJournalPreview()"
+              class="w-full px-3 py-2 bg-white border border-borderLine focus:border-ink focus:outline-none rounded-[2px] font-mono-num" />
+          </div>
+
+          <div>
+            <label class="block text-inkMuted mb-1 uppercase text-[11px]">KDV Oranı</label>
+            <select id="jrnKdv" onchange="updateJournalPreview()"
+              class="w-full px-3 py-2 bg-white border border-borderLine focus:border-ink focus:outline-none rounded-[2px]">
+              <option value="20">%20</option>
+              <option value="10">%10</option>
+              <option value="1">%1</option>
+              <option value="0">%0</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Canlı Muhasebe Özeti -->
+        <div class="p-3 bg-white border border-borderLine rounded-[2px] flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <div>
+            <span class="text-inkMuted">KDV Tutarı:</span>
+            <span id="previewVat" class="font-mono-num font-semibold ml-1">0,00 TRY</span>
+          </div>
+          <div>
+            <span class="text-inkMuted">Genel Toplam:</span>
+            <span id="previewTotal" class="font-mono-num font-semibold ml-1">0,00 TRY</span>
+          </div>
+          <div>
+            <span class="text-inkMuted">Yön:</span>
+            <span id="previewDirection" class="font-semibold ml-1 text-statusOk">BORÇ (TL)</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-inkMuted mb-1 uppercase text-[11px]">Vade Tarihi</label>
+            <input type="date" id="jrnDueDate"
+              class="w-full px-3 py-2 bg-white border border-borderLine focus:border-ink focus:outline-none rounded-[2px]" />
+          </div>
+          <div>
+            <label class="block text-inkMuted mb-1 uppercase text-[11px]">Açıklama</label>
+            <input type="text" id="jrnNote" placeholder="ör. CNC fason işleme / Havale"
+              class="w-full px-3 py-2 bg-white border border-borderLine focus:border-ink focus:outline-none rounded-[2px]" />
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-borderLine flex items-center justify-end gap-2">
+          <button type="button" onclick="closeJournalModal()"
+            class="px-3 py-2 border border-borderLine bg-white hover:bg-stoneSurface rounded-[2px]">
+            İptal
+          </button>
+          <button type="submit" id="jrnSubmitBtn"
+            class="px-4 py-2 bg-ink text-white hover:bg-accent transition-colors rounded-[2px]">
+            Jurnale Kaydet ↵
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 3: YENİ CARİ KART                                   -->
+  <!-- ========================================================= -->
+  <div id="accountModal" class="hidden fixed inset-0 z-50 bg-ink/50 flex items-center justify-center p-4 no-print">
+    <div class="bg-stoneBg border border-ink w-full max-w-lg rounded-[2px] overflow-hidden">
+      <div class="px-4 py-3 border-b border-borderLine bg-stoneSurface flex items-center justify-between">
+        <span class="font-mono text-xs font-bold uppercase">+ Yeni Cari Kart Oluştur</span>
+        <button onclick="closeAccountModal()" class="text-xs font-mono px-1.5 py-0.5 border border-borderLine hover:border-ink rounded-[2px]">ESC</button>
+      </div>
+
+      <form id="accountForm" onsubmit="saveAccount(event)" class="p-4 space-y-3.5 text-xs font-mono">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-inkMuted mb-1 uppercase text-[11px]">Cari Kodu *</label>
+            <input type="text" id="accCode" required placeholder="ör. Ms-001"
+              class="w-full px-3 py-2 bg-white border border-borderLine focus:border-ink focus:outline-none rounded-[2px]" />
+          </div>
+          <div>
+            <label class="block text-inkMuted mb-1 uppercase text-[11px]">Cari Tipi *</label>
+            <select id="accType" onchange="suggestAccountCode()"
+              class="w-full px-3 py-2 bg-white border border-borderLine focus:border-ink focus:outline-none rounded-[2px]">
+              <option value="Müşteri">Müşteri</option>
+              <option value="Tedarikçi">Tedarikçi</option>
+              <option value="Fasoncu">Fasoncu</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-inkMuted mb-1 uppercase text-[11px]">Firma / Cari Adı *</label>
+          <input type="text" id="accName" required placeholder="ör. BİMED TEKNİK ALETLER SAN. VE TİC. A.Ş."
+            class="w-full px-3 py-2 bg-white border border-borderLine focus:border-ink focus:outline-none rounded-[2px]" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-inkMuted mb-1 uppercase text-[11px]">Başlangıç Bakiyesi (TL)</label>
+            <input type="number" step="0.01" id="accOpening" value="0" placeholder="0.00"
+              class="w-full px-3 py-2 bg-white border border-borderLine focus:border-ink focus:outline-none rounded-[2px] font-mono-num" />
+            <span class="text-[10px] text-inkMuted block mt-1">(+) Bize borçlu, (-) Biz borçluyuz</span>
+          </div>
+          <div>
+            <label class="block text-inkMuted mb-1 uppercase text-[11px]">Vade Günü</label>
+            <input type="number" min="0" max="365" id="accTerm" value="30" placeholder="30"
+              class="w-full px-3 py-2 bg-white border border-borderLine focus:border-ink focus:outline-none rounded-[2px] font-mono-num" />
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-borderLine flex items-center justify-end gap-2">
+          <button type="button" onclick="closeAccountModal()"
+            class="px-3 py-2 border border-borderLine bg-white hover:bg-stoneSurface rounded-[2px]">
+            İptal
+          </button>
+          <button type="submit" id="accSubmitBtn"
+            class="px-4 py-2 bg-ink text-white hover:bg-accent transition-colors rounded-[2px]">
+            Cari Kartı Kaydet ↵
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 4: ÖZEL ONAY KUTUSU (confirm() yerine)               -->
+  <!-- ========================================================= -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-ink/50 flex items-center justify-center p-4 no-print">
+    <div class="bg-stoneBg border border-ink w-full max-w-md rounded-[2px] overflow-hidden">
+      <div class="px-4 py-3 border-b border-borderLine bg-stoneSurface flex items-center justify-between">
+        <span class="font-mono text-xs font-bold uppercase text-accent">▲ Onay Gerekli</span>
+        <button onclick="closeConfirmModal()" class="text-xs font-mono px-1.5 py-0.5 border border-borderLine rounded-[2px]">ESC</button>
+      </div>
+      <div class="p-4 text-xs font-mono space-y-4">
+        <p id="confirmModalMessage" class="text-ink leading-relaxed"></p>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-borderLine">
+          <button onclick="closeConfirmModal()"
+            class="px-3 py-1.5 border border-borderLine bg-white hover:bg-stoneSurface rounded-[2px]">
+            Vazgeç
+          </button>
+          <button id="confirmModalActionBtn"
+            class="px-4 py-1.5 bg-accent text-white hover:bg-accentHover rounded-[2px]">
+            Onayla ve Sil
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT UYGULAMA MANTIĞI                              -->
+  <!-- ========================================================= -->
+  <script>
+    /**
+     * Depolama Anahtarları & Varsayılan Supabase URL
+     */
+    const DEFAULT_SUPABASE_URL = 'https://dlkzvcayxogqiyfabewh.supabase.co';
+    const KEY_SB_URL   = 'ms_supabase_url';
+    const KEY_SB_ANON  = 'ms_supabase_key';
+    const CACHE_CARILER    = 'ms_cache_cariler';
+    const CACHE_HAREKETLER = 'ms_cache_hareketler';
+
+    let supabaseClient = null;
+    let isCloudConnected = false;
+
+    let state = {
+      activeTab: 'journal', // 'journal' | 'accounts' | 'statement'
+      searchQuery: '',
+      cariler: [],
+      hareketler: []
+    };
+
+    let pendingConfirmCallback = null;
+
+    // Başlangıç
+    document.addEventListener('DOMContentLoaded', async () => {
+      loadLocalCache();
+      setupKeyboardShortcuts();
+      switchTab('journal');
+      await initSupabaseConnection();
+    });
+
+    /**
+     * 1. SUPABASE BAĞLANTI VE SENKRONİZASYON YÖNETİMİ
+     */
+    async function initSupabaseConnection() {
+      const savedUrl = localStorage.getItem(KEY_SB_URL) || DEFAULT_SUPABASE_URL;
+      const savedKey = localStorage.getItem(KEY_SB_ANON) || '';
+
+      document.getElementById('sbUrlInput').value = savedUrl;
+      document.getElementById('sbKeyInput').value = savedKey;
+
+      if (!savedUrl || !savedKey) {
+        setDbStatus(false, 'YEREL MOD (OFFLINE)');
+        renderAll();
+        return;
+      }
+
+      try {
+        supabaseClient = window.supabase.createClient(savedUrl, savedKey);
+        await fetchFromSupabase();
+      } catch (err) {
+        console.error('Supabase başlatma hatası:', err);
+        setDbStatus(false, 'YEREL MOD (BAĞLANTI HATASI)');
+        renderAll();
+      }
+    }
+
+    async function fetchFromSupabase() {
+      if (!supabaseClient) return false;
+      try {
+        const [resCariler, resHareketler] = await Promise.all([
+          supabaseClient.from('cariler').select('*').order('olusturma_tarihi', { ascending: true }),
+          supabaseClient.from('hareketler').select('*').order('tarih', { ascending: false }).order('olusturma_tarihi', { ascending: false })
+        ]);
+
+        if (resCariler.error) throw resCariler.error;
+        if (resHareketler.error) throw resHareketler.error;
+
+        state.cariler = resCariler.data || [];
+        state.hareketler = resHareketler.data || [];
+        saveLocalCache();
+
+        setDbStatus(true, 'BULUT BAĞLI (SUPABASE)');
+        renderAll();
+        return true;
+      } catch (err) {
+        console.error('Supabase veri çekme hatası:', err);
+        setDbStatus(false, 'YEREL MOD (OFFLINE)');
+        renderAll();
+        return false;
+      }
+    }
+
+    function setDbStatus(connected, labelText) {
+      isCloudConnected = connected;
+      const pill = document.getElementById('dbStatusPill');
+      const dot = document.getElementById('dbStatusDot');
+      const txt = document.getElementById('dbStatusText');
+
+      txt.textContent = labelText;
+      if (connected) {
+        dot.textContent = '●';
+        pill.className = 'px-2.5 py-1 text-[11px] font-mono border border-statusOk/50 bg-statusOk/10 text-statusOk rounded-[2px] flex items-center gap-1.5 hover:border-ink transition-colors';
+      } else {
+        dot.textContent = '○';
+        pill.className = 'px-2.5 py-1 text-[11px] font-mono border border-statusWarn/50 bg-statusWarn/10 text-statusWarn rounded-[2px] flex items-center gap-1.5 hover:border-ink transition-colors';
+      }
+    }
+
+    function loadLocalCache() {
+      try {
+        const c = localStorage.getItem(CACHE_CARILER);
+        const h = localStorage.getItem(CACHE_HAREKETLER);
+        state.cariler = c ? JSON.parse(c) : [];
+        state.hareketler = h ? JSON.parse(h) : [];
+      } catch (e) {
+        state.cariler = [];
+        state.hareketler = [];
+      }
+    }
+
+    function saveLocalCache() {
+      try {
+        localStorage.setItem(CACHE_CARILER, JSON.stringify(state.cariler));
+        localStorage.setItem(CACHE_HAREKETLER, JSON.stringify(state.hareketler));
+      } catch (e) {
+        console.error('LocalStorage kayıt hatası:', e);
+      }
+    }
+
+    /**
+     * Veritabanı Ayarları Modal İşlemleri
+     */
+    function openDbSettingsModal() {
+      const savedUrl = localStorage.getItem(KEY_SB_URL) || DEFAULT_SUPABASE_URL;
+      const savedKey = localStorage.getItem(KEY_SB_ANON) || '';
+      document.getElementById('sbUrlInput').value = savedUrl;
+      document.getElementById('sbKeyInput').value = savedKey;
+      document.getElementById('dbSettingsModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('sbKeyInput').focus(), 50);
+    }
+
+    function closeDbSettingsModal() {
+      document.getElementById('dbSettingsModal').classList.add('hidden');
+    }
+
+    function toggleKeyVisibility(show) {
+      document.getElementById('sbKeyInput').type = show ? 'text' : 'password';
+    }
+
+    async function saveSupabaseSettings(e) {
+      e.preventDefault();
+      const url = document.getElementById('sbUrlInput').value.trim();
+      const key = document.getElementById('sbKeyInput').value.trim();
+      const btn = document.getElementById('sbSaveBtn');
+
+      if (!url || !key) return;
+
+      btn.textContent = 'Bağlanıyor...';
+      btn.disabled = true;
+
+      try {
+        localStorage.setItem(KEY_SB_URL, url);
+        localStorage.setItem(KEY_SB_ANON, key);
+        supabaseClient = window.supabase.createClient(url, key);
+
+        const ok = await fetchFromSupabase();
+        if (ok) {
+          closeDbSettingsModal();
+          showToast('Supabase PostgreSQL veritabanına başarıyla bağlanıldı.');
+        } else {
+          showToast('Bağlantı kurulamadı. URL ve anon/public anahtarını kontrol edin.', true);
+        }
+      } catch (err) {
+        showToast('Geçersiz Supabase bağlantı bilgileri.', true);
+      } finally {
+        btn.textContent = 'Bağlan & Kaydet ↵';
+        btn.disabled = false;
+      }
+    }
+
+    function disconnectSupabase() {
+      localStorage.removeItem(KEY_SB_ANON);
+      supabaseClient = null;
+      setDbStatus(false, 'YEREL MOD (OFFLINE)');
+      closeDbSettingsModal();
+      showToast('Bulut bağlantısı kesildi. Yerel modda çalışılıyor.');
+    }
+
+    async function syncLocalCacheToSupabase() {
+      if (!isCloudConnected || !supabaseClient) {
+        showToast('Önce geçerli bir API anahtarı ile Supabase bağlantısı kurun.', true);
+        return;
+      }
+
+      if (state.cariler.length === 0 && state.hareketler.length === 0) {
+        showToast('Buluta aktarılacak yerel kayıt bulunmuyor.');
+        return;
+      }
+
+      try {
+        if (state.cariler.length > 0) {
+          const cleanCariler = state.cariler.map(c => ({
+            id: c.id,
+            kod: c.kod || '',
+            ad: c.ad,
+            tip: c.tip,
+            baslangic_bakiye: Number(c.baslangic_bakiye) || 0,
+            vade_gun: parseInt(c.vade_gun, 10) || 0
+          }));
+          const { error: errC } = await supabaseClient.from('cariler').upsert(cleanCariler, { onConflict: 'id' });
+          if (errC) throw errC;
+        }
+
+        if (state.hareketler.length > 0) {
+          const cleanHareketler = state.hareketler.map(h => ({
+            id: h.id,
+            tarih: h.tarih,
+            evrak_no: h.evrak_no || null,
+            cari_id: h.cari_id,
+            islem_cinsi: h.islem_cinsi,
+            matrah: Number(h.matrah) || 0,
+            kdv_orani: Number(h.kdv_orani) || 0,
+            borc: Number(h.borc) || 0,
+            alacak: Number(h.alacak) || 0,
+            vade_tarihi: h.vade_tarihi || null,
+            aciklama: h.aciklama || null
+          }));
+          const { error: errH } = await supabaseClient.from('hareketler').upsert(cleanHareketler, { onConflict: 'id' });
+          if (errH) throw errH;
+        }
+
+        await fetchFromSupabase();
+        closeDbSettingsModal();
+        showToast('Tüm yerel kayıtlar başarıyla Supabase bulut veritabanına aktarıldı.');
+      } catch (err) {
+        console.error('Senkronizasyon hatası:', err);
+        showToast('Aktarım sırasında hata oluştu: ' + (err.message || 'Bilinmeyen hata'), true);
+      }
+    }
+
+    /**
+     * 2. YARDIMCI FORMATLAYICILAR & MUHASEBE HESAPLAMALARI
+     */
+    function generateUUID() {
+      if (crypto && crypto.randomUUID) return crypto.randomUUID();
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+        const r = Math.random() * 16 | 0, v = c === 'x' ? r : (r & 0x3 | 0x8);
+        return v.toString(16);
+      });
+    }
+
+    function formatCurrency(val) {
+      const num = Number(val) || 0;
+      return new Intl.NumberFormat('tr-TR', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(num) + ' TRY';
+    }
+
+    function formatDateTR(isoDate) {
+      if (!isoDate) return '-';
+      const parts = String(isoDate).split('-');
+      if (parts.length !== 3) return isoDate;
+      return `${parts[2]}.${parts[1]}.${parts[0]}`;
+    }
+
+    function computeAccountStats(cari) {
+      let toplamBorc = 0;
+      let toplamAlacak = 0;
+
+      state.hareketler.forEach(h => {
+        if (h.cari_id === cari.id) {
+          toplamBorc += Number(h.borc) || 0;
+          toplamAlacak += Number(h.alacak) || 0;
+        }
+      });
+
+      const baslangic = Number(cari.baslangic_bakiye) || 0;
+      const guncelBakiye = baslangic + toplamBorc - toplamAlacak;
+
+      return { baslangic, toplamBorc, toplamAlacak, guncelBakiye };
+    }
+
+    /**
+     * 3. SEKMELER VE GENEL RENDER
+     */
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+
+      ['journal', 'accounts', 'statement'].forEach(t => {
+        const sec = document.getElementById(`view-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === tabName) {
+          sec.classList.remove('hidden');
+          btn.classList.add('bg-ink', 'text-white');
+          btn.classList.remove('text-ink', 'hover:bg-stoneSurface');
+        } else {
+          sec.classList.add('hidden');
+          btn.classList.remove('bg-ink', 'text-white');
+          btn.classList.add('text-ink', 'hover:bg-stoneSurface');
+        }
+      });
+
+      renderAll();
+    }
+
+    function renderAll() {
+      populateAccountDropdowns();
+      renderSummaryKPIs();
+      renderJournalTable();
+      renderAccountsTable();
+      renderStatementView();
+    }
+
+    function renderSummaryKPIs() {
+      let toplamAlacakBakiyesi = 0;
+      let toplamBorcBakiyesi = 0;
+
+      state.cariler.forEach(c => {
+        const st = computeAccountStats(c);
+        if (st.guncelBakiye > 0.009) {
+          toplamAlacakBakiyesi += st.guncelBakiye;
+        } else if (st.guncelBakiye < -0.009) {
+          toplamBorcBakiyesi += Math.abs(st.guncelBakiye);
+        }
+      });
+
+      const netDurum = toplamAlacakBakiyesi - toplamBorcBakiyesi;
+
+      // Vadesi geçmiş veya 7 gün içinde olan faturalar
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const next7Days = new Date(today);
+      next7Days.setDate(today.getDate() + 7);
+
+      let dueCount = 0;
+      state.hareketler.forEach(h => {
+        if (h.islem_cinsi && h.islem_cinsi.includes('Fatura') && h.vade_tarihi) {
+          const d = new Date(h.vade_tarihi);
+          if (d <= next7Days) dueCount++;
+        }
+      });
+
+      document.getElementById('kpi-receivables').textContent = formatCurrency(toplamAlacakBakiyesi);
+      document.getElementById('kpi-payables').textContent = formatCurrency(toplamBorcBakiyesi);
+
+      const netEl = document.getElementById('kpi-net');
+      netEl.textContent = formatCurrency(netDurum);
+      netEl.className = `text-lg sm:text-xl font-mono-num font-semibold mt-1.5 ${netDurum < 0 ? 'text-accent' : 'text-ink'}`;
+
+      document.getElementById('kpi-counts').textContent = `${state.cariler.length} Cari · ${state.hareketler.length} Hareket`;
+      document.getElementById('kpi-due-count').textContent = `${dueCount} İşlem`;
+    }
+
+    /**
+     * SEKME 1: FATURA FİNANS JURNALİ RENDER
+     */
+    function renderJournalTable() {
+      const tbody = document.getElementById('journalTableBody');
+      const tfoot = document.getElementById('journalTableFoot');
+      const empty = document.getElementById('journalEmptyState');
+
+      const typeFilter = document.getElementById('filterJrnType').value;
+      const startFilter = document.getElementById('filterJrnStart').value;
+      const endFilter = document.getElementById('filterJrnEnd').value;
+      const q = state.searchQuery.trim().toLowerCase();
+
+      const filtered = state.hareketler
+        .filter(h => {
+          const cari = state.cariler.find(c => c.id === h.cari_id);
+          const cAd = cari ? cari.ad.toLowerCase() : '';
+          const cKod = cari && cari.kod ? cari.kod.toLowerCase() : '';
+
+          if (typeFilter !== 'ALL' && h.islem_cinsi !== typeFilter) return false;
+          if (startFilter && h.tarih < startFilter) return false;
+          if (endFilter && h.tarih > endFilter) return false;
+
+          if (q) {
+            const match = cAd.includes(q) ||
+              cKod.includes(q) ||
+              (h.evrak_no && h.evrak_no.toLowerCase().includes(q)) ||
+              (h.aciklama && h.aciklama.toLowerCase().includes(q)) ||
+              h.islem_cinsi.toLowerCase().includes(q);
+            if (!match) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => b.tarih.localeCompare(a.tarih));
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        tfoot.classList.add('hidden');
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      tfoot.classList.remove('hidden');
+
+      let sumMatrah = 0;
+      let sumBorc = 0;
+      let sumAlacak = 0;
+
+      tbody.innerHTML = filtered.map(h => {
+        const cari = state.cariler.find(c => c.id === h.cari_id);
+        const borc = Number(h.borc) || 0;
+        const alacak = Number(h.alacak) || 0;
+        const matrah = Number(h.matrah) || 0;
+
+        sumMatrah += matrah;
+        sumBorc += borc;
+        sumAlacak += alacak;
+
+        const isBorc = borc > 0;
+        const badgeCls = isBorc
+          ? 'border-statusOk/40 text-statusOk bg-statusOk/5'
+          : 'border-accent/40 text-accent bg-accent/5';
+
+        return `
+          <tr class="hover:bg-stoneHover/60 transition-colors">
+            <td class="py-2.5 px-3 whitespace-nowrap font-mono-num">${formatDateTR(h.tarih)}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap text-ink">${escapeHtml(h.evrak_no || '-')}</td>
+            <td class="py-2.5 px-3 font-sans font-medium text-ink">
+              ${cari ? `<span class="font-mono text-[11px] text-inkMuted mr-1">${escapeHtml(cari.kod || '')}</span> ${escapeHtml(cari.ad)}` : '<span class="text-accent">Silinmiş Cari</span>'}
+            </td>
+            <td class="py-2.5 px-3 whitespace-nowrap">
+              <span class="px-2 py-0.5 text-[11px] border rounded-[2px] ${badgeCls}">
+                ${escapeHtml(h.islem_cinsi)}
+              </span>
+            </td>
+            <td class="py-2.5 px-3 text-right font-mono-num whitespace-nowrap">${formatCurrency(matrah)}</td>
+            <td class="py-2.5 px-3 text-center font-mono-num whitespace-nowrap">%${Number(h.kdv_orani) || 0}</td>
+            <td class="py-2.5 px-3 text-right font-mono-num whitespace-nowrap ${borc > 0 ? 'font-semibold text-ink' : 'text-inkMuted'}">
+              ${borc > 0 ? formatCurrency(borc) : '-'}
+            </td>
+            <td class="py-2.5 px-3 text-right font-mono-num whitespace-nowrap ${alacak > 0 ? 'font-semibold text-ink' : 'text-inkMuted'}">
+              ${alacak > 0 ? formatCurrency(alacak) : '-'}
+            </td>
+            <td class="py-2.5 px-3 whitespace-nowrap font-mono-num text-inkMuted">${formatDateTR(h.vade_tarihi)}</td>
+            <td class="py-2.5 px-3 font-sans text-inkMuted max-w-[200px] truncate" title="${escapeHtml(h.aciklama || '')}">
+              ${escapeHtml(h.aciklama || '-')}
+            </td>
+            <td class="py-2.5 px-3 text-right whitespace-nowrap">
+              <button onclick="deleteJournalEntry('${h.id}')" title="Kaydı Sil"
+                class="px-2 py-1 text-[11px] border border-borderLine hover:border-accent hover:text-accent bg-white rounded-[2px]">
+                Sil
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('foot-jrn-matrah').textContent = formatCurrency(sumMatrah);
+      document.getElementById('foot-jrn-borc').textContent = formatCurrency(sumBorc);
+      document.getElementById('foot-jrn-alacak').textContent = formatCurrency(sumAlacak);
+    }
+
+    /**
+     * SEKME 2: CARİ KARTLAR RENDER
+     */
+    function renderAccountsTable() {
+      const tbody = document.getElementById('accountsTableBody');
+      const tfoot = document.getElementById('accountsTableFoot');
+      const empty = document.getElementById('accountsEmptyState');
+
+      const typeFilter = document.getElementById('filterAccType').value;
+      const q = state.searchQuery.trim().toLowerCase();
+
+      const filtered = state.cariler.filter(c => {
+        if (typeFilter !== 'ALL' && c.tip !== typeFilter) return false;
+        if (q) {
+          const match = (c.kod && c.kod.toLowerCase().includes(q)) ||
+            c.ad.toLowerCase().includes(q) ||
+            c.tip.toLowerCase().includes(q);
+          if (!match) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        tfoot.classList.add('hidden');
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      tfoot.classList.remove('hidden');
+
+      let sumOpening = 0;
+      let sumBorc = 0;
+      let sumAlacak = 0;
+      let sumBakiye = 0;
+
+      tbody.innerHTML = filtered.map(c => {
+        const st = computeAccountStats(c);
+        sumOpening += st.baslangic;
+        sumBorc += st.toplamBorc;
+        sumAlacak += st.toplamAlacak;
+        sumBakiye += st.guncelBakiye;
+
+        const balColor = st.guncelBakiye > 0.009
+          ? 'text-statusOk font-semibold'
+          : (st.guncelBakiye < -0.009 ? 'text-accent font-semibold' : 'text-ink');
+
+        return `
+          <tr class="hover:bg-stoneHover/60 transition-colors">
+            <td class="py-2.5 px-3 font-semibold text-ink whitespace-nowrap">${escapeHtml(c.kod || '-')}</td>
+            <td class="py-2.5 px-3 text-ink font-sans font-medium">${escapeHtml(c.ad)}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap">
+              <span class="px-2 py-0.5 text-[11px] border border-borderLine bg-stoneBg rounded-[2px]">
+                ${escapeHtml(c.tip)}
+              </span>
+            </td>
+            <td class="py-2.5 px-3 text-right font-mono-num whitespace-nowrap">${formatCurrency(st.baslangic)}</td>
+            <td class="py-2.5 px-3 text-right font-mono-num whitespace-nowrap">${formatCurrency(st.toplamBorc)}</td>
+            <td class="py-2.5 px-3 text-right font-mono-num whitespace-nowrap">${formatCurrency(st.toplamAlacak)}</td>
+            <td class="py-2.5 px-3 text-right font-mono-num whitespace-nowrap ${balColor}">${formatCurrency(st.guncelBakiye)}</td>
+            <td class="py-2.5 px-3 text-center font-mono-num whitespace-nowrap">${Number(c.vade_gun) || 0} gün</td>
+            <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">
+              <button onclick="jumpToStatement('${c.id}')"
+                class="px-2 py-1 text-[11px] border border-borderLine hover:border-ink bg-white rounded-[2px]">
+                Ekstre Gör
+              </button>
+              <button onclick="deleteAccount('${c.id}')"
+                class="px-2 py-1 text-[11px] border border-borderLine hover:border-accent hover:text-accent bg-white rounded-[2px]">
+                Sil
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('foot-acc-opening').textContent = formatCurrency(sumOpening);
+      document.getElementById('foot-acc-borc').textContent = formatCurrency(sumBorc);
+      document.getElementById('foot-acc-alacak').textContent = formatCurrency(sumAlacak);
+      document.getElementById('foot-acc-bakiye').textContent = formatCurrency(sumBakiye);
+    }
+
+    /**
+     * SEKME 3: CARİ EKSTRE (DETAY & YÜRÜYEN BAKİYE) RENDER
+     */
+    function jumpToStatement(cariId) {
+      switchTab('statement');
+      document.getElementById('statementAccountSelect').value = cariId;
+      renderStatementView();
+    }
+
+    function renderStatementView() {
+      const container = document.getElementById('statementContainer');
+      const selectedId = document.getElementById('statementAccountSelect').value;
+
+      if (!selectedId) {
+        container.innerHTML = `
+          <div class="py-14 text-center font-mono text-xs text-inkMuted">
+            Ekstresini görüntülemek için yukarıdan bir cari kart seçin.
+          </div>`;
+        return;
+      }
+
+      const cari = state.cariler.find(c => c.id === selectedId);
+      if (!cari) return;
+
+      const entries = state.hareketler
+        .filter(h => h.cari_id === cari.id)
+        .sort((a, b) => a.tarih.localeCompare(b.tarih));
+
+      let runningBalance = Number(cari.baslangic_bakiye) || 0;
+      const st = computeAccountStats(cari);
+
+      const rowsHtml = entries.map(h => {
+        const borc = Number(h.borc) || 0;
+        const alacak = Number(h.alacak) || 0;
+        runningBalance = runningBalance + borc - alacak;
+
+        return `
+          <tr class="border-b border-borderLine">
+            <td class="py-2 px-3 font-mono-num whitespace-nowrap">${formatDateTR(h.tarih)}</td>
+            <td class="py-2 px-3 whitespace-nowrap">${escapeHtml(h.evrak_no || '-')}</td>
+            <td class="py-2 px-3 whitespace-nowrap">${escapeHtml(h.islem_cinsi)}</td>
+            <td class="py-2 px-3 font-sans text-inkMuted">${escapeHtml(h.aciklama || '-')}</td>
+            <td class="py-2 px-3 text-right font-mono-num whitespace-nowrap">${borc > 0 ? formatCurrency(borc) : '-'}</td>
+            <td class="py-2 px-3 text-right font-mono-num whitespace-nowrap">${alacak > 0 ? formatCurrency(alacak) : '-'}</td>
+            <td class="py-2 px-3 text-right font-mono-num font-semibold whitespace-nowrap ${runningBalance < 0 ? 'text-accent' : 'text-ink'}">
+              ${formatCurrency(runningBalance)}
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-borderLine pb-4 mb-4">
+          <div>
+            <div class="text-[11px] font-mono text-inkMuted uppercase">${escapeHtml(cari.kod || '')} · ${escapeHtml(cari.tip)} · VADE: ${cari.vade_gun || 0} GÜN</div>
+            <h2 class="text-lg font-bold text-ink mt-0.5">${escapeHtml(cari.ad)}</h2>
+          </div>
+          <div class="grid grid-cols-3 gap-4 text-right font-mono text-xs bg-stoneBg p-3 border border-borderLine rounded-[2px]">
+            <div>
+              <div class="text-[10px] text-inkMuted uppercase">Toplam Borç</div>
+              <div class="font-mono-num font-semibold mt-0.5">${formatCurrency(st.toplamBorc)}</div>
+            </div>
+            <div>
+              <div class="text-[10px] text-inkMuted uppercase">Toplam Alacak</div>
+              <div class="font-mono-num font-semibold mt-0.5">${formatCurrency(st.toplamAlacak)}</div>
+            </div>
+            <div>
+              <div class="text-[10px] text-inkMuted uppercase">Güncel Bakiye</div>
+              <div class="font-mono-num font-bold mt-0.5 ${st.guncelBakiye < 0 ? 'text-accent' : 'text-statusOk'}">
+                ${formatCurrency(st.guncelBakiye)}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs font-mono">
+            <thead>
+              <tr class="border-b border-ink bg-stoneSurface/60 text-[11px] uppercase text-inkMuted">
+                <th class="py-2 px-3">Tarih</th>
+                <th class="py-2 px-3">Evrak No</th>
+                <th class="py-2 px-3">İşlem Cinsi</th>
+                <th class="py-2 px-3">Açıklama</th>
+                <th class="py-2 px-3 text-right">Borç (TL)</th>
+                <th class="py-2 px-3 text-right">Alacak (TL)</th>
+                <th class="py-2 px-3 text-right">Yürüyen Bakiye</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="border-b border-borderLine bg-stoneBg/50">
+                <td class="py-2 px-3">-</td>
+                <td class="py-2 px-3">-</td>
+                <td class="py-2 px-3 font-semibold">DEVİR / BAŞLANGIÇ BAKİYESİ</td>
+                <td class="py-2 px-3 text-inkMuted">Açılış bakiyesi</td>
+                <td class="py-2 px-3 text-right">-</td>
+                <td class="py-2 px-3 text-right">-</td>
+                <td class="py-2 px-3 text-right font-mono-num font-semibold">${formatCurrency(cari.baslangic_bakiye)}</td>
+              </tr>
+              ${rowsHtml}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function populateAccountDropdowns() {
+      const jrnSelect = document.getElementById('jrnAccountId');
+      const stmtSelect = document.getElementById('statementAccountSelect');
+
+      const curJrn = jrnSelect.value;
+      const curStmt = stmtSelect.value;
+
+      const opts = state.cariler
+        .map(c => `<option value="${c.id}">${escapeHtml(c.kod || '')} · ${escapeHtml(c.ad)}</option>`)
+        .join('');
+
+      jrnSelect.innerHTML = `<option value="">-- Cari Seçiniz --</option>${opts}`;
+      stmtSelect.innerHTML = `<option value="">-- Ekstre için Cari Seçiniz --</option>${opts}`;
+
+      if (curJrn) jrnSelect.value = curJrn;
+      if (curStmt) stmtSelect.value = curStmt;
+    }
+
+    /**
+     * 4. KAYIT EKLEME / SİLME İŞLEMLERİ (HYBRID SUPABASE + CACHE)
+     */
+    function openAccountModal() {
+      document.getElementById('accountForm').reset();
+      suggestAccountCode();
+      document.getElementById('accountModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('accName').focus(), 50);
+    }
+
+    function closeAccountModal() {
+      document.getElementById('accountModal').classList.add('hidden');
+    }
+
+    function suggestAccountCode() {
+      const tip = document.getElementById('accType').value;
+      const prefix = tip === 'Müşteri' ? 'Ms' : (tip === 'Tedarikçi' ? 'Td' : 'Fs');
+      const count = state.cariler.filter(c => c.kod && c.kod.startsWith(prefix + '-')).length + 1;
+      document.getElementById('accCode').value = `${prefix}-${String(count).padStart(3, '0')}`;
+    }
+
+    async function saveAccount(e) {
+      e.preventDefault();
+      const kod = document.getElementById('accCode').value.trim();
+      const tip = document.getElementById('accType').value;
+      const ad = document.getElementById('accName').value.trim();
+      const baslangic_bakiye = parseFloat(document.getElementById('accOpening').value) || 0;
+      const vade_gun = parseInt(document.getElementById('accTerm').value, 10) || 0;
+
+      if (!ad) return;
+
+      const btn = document.getElementById('accSubmitBtn');
+      btn.disabled = true;
+      btn.textContent = 'Kaydediliyor...';
+
+      const newCari = {
+        id: generateUUID(),
+        kod,
+        ad,
+        tip,
+        baslangic_bakiye,
+        vade_gun,
+        olusturma_tarihi: new Date().toISOString()
+      };
+
+      try {
+        if (isCloudConnected && supabaseClient) {
+          const { data, error } = await supabaseClient
+            .from('cariler')
+            .insert([{
+              id: newCari.id,
+              kod: newCari.kod,
+              ad: newCari.ad,
+              tip: newCari.tip,
+              baslangic_bakiye: newCari.baslangic_bakiye,
+              vade_gun: newCari.vade_gun
+            }])
+            .select()
+            .single();
+
+          if (error) throw error;
+          if (data) Object.assign(newCari, data);
+        }
+
+        state.cariler.push(newCari);
+        saveLocalCache();
+        closeAccountModal();
+        renderAll();
+
+        // Eğer Jurnal Modalı açıksa yeni eklenen cariyi otomatik seç
+        if (!document.getElementById('journalModal').classList.contains('hidden')) {
+          document.getElementById('jrnAccountId').value = newCari.id;
+          recalculateDueDate();
+        }
+
+        showToast(`${kod} · ${ad} kaydedildi ${isCloudConnected ? '(Bulut + Yerel)' : '(Yerel)'}.`);
+      } catch (err) {
+        console.error('Cari kayıt hatası:', err);
+        showToast('Kayıt hatası: ' + (err.message || 'Sunucuya ulaşılamadı'), true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Cari Kartı Kaydet ↵';
+      }
+    }
+
+    function deleteAccount(id) {
+      const cari = state.cariler.find(c => c.id === id);
+      if (!cari) return;
+
+      openConfirmModal(
+        `"${cari.kod || ''} - ${cari.ad}" cari kartını ve bağlı tüm hareketlerini silmek istediğinize emin misiniz?`,
+        async () => {
+          try {
+            if (isCloudConnected && supabaseClient) {
+              const { error } = await supabaseClient.from('cariler').delete().eq('id', id);
+              if (error) throw error;
+            }
+            state.cariler = state.cariler.filter(c => c.id !== id);
+            state.hareketler = state.hareketler.filter(h => h.cari_id !== id);
+            saveLocalCache();
+            renderAll();
+            showToast('Cari kart silindi.');
+          } catch (err) {
+            showToast('Silme hatası: ' + (err.message || ''), true);
+          }
+        }
+      );
+    }
+
+    /**
+     * JURNAL MODAL & MUHASEBE KURALLARI
+     */
+    function openJournalModal() {
+      if (state.cariler.length === 0) {
+        showToast('Önce en az bir Cari Kart oluşturmalısınız.', true);
+        openAccountModal();
+        return;
+      }
+
+      document.getElementById('journalForm').reset();
+      document.getElementById('jrnDate').value = new Date().toISOString().split('T')[0];
+      document.getElementById('jrnKdv').value = '20';
+
+      populateAccountDropdowns();
+      updateJournalPreview();
+      document.getElementById('journalModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('jrnDocNo').focus(), 50);
+    }
+
+    function closeJournalModal() {
+      document.getElementById('journalModal').classList.add('hidden');
+    }
+
+    function recalculateDueDate() {
+      const cariId = document.getElementById('jrnAccountId').value;
+      const dateStr = document.getElementById('jrnDate').value;
+      if (!cariId || !dateStr) return;
+
+      const cari = state.cariler.find(c => c.id === cariId);
+      if (!cari) return;
+
+      const d = new Date(dateStr);
+      d.setDate(d.getDate() + (Number(cari.vade_gun) || 0));
+      document.getElementById('jrnDueDate').value = d.toISOString().split('T')[0];
+    }
+
+    function onJournalTypeChange() {
+      const type = document.getElementById('jrnType').value;
+      const kdvEl = document.getElementById('jrnKdv');
+      if (type.includes('Tahsilat') || type.includes('Ödeme')) {
+        kdvEl.value = '0';
+      } else {
+        kdvEl.value = '20';
+      }
+      updateJournalPreview();
+    }
+
+    function updateJournalPreview() {
+      const type = document.getElementById('jrnType').value;
+      const matrah = parseFloat(document.getElementById('jrnMatrah').value) || 0;
+      const kdv = parseFloat(document.getElementById('jrnKdv').value) || 0;
+
+      const kdvTutar = matrah * (kdv / 100);
+      const genelToplam = matrah + kdvTutar;
+
+      document.getElementById('previewVat').textContent = formatCurrency(kdvTutar);
+      document.getElementById('previewTotal').textContent = formatCurrency(genelToplam);
+
+      const isBorc = (type === 'Satış Faturası' || type === 'Ödeme' || type === 'Nakit Ödeme');
+      const dirEl = document.getElementById('previewDirection');
+      if (isBorc) {
+        dirEl.textContent = 'BORÇ (TL) SÜTUNU';
+        dirEl.className = 'font-semibold ml-1 text-statusOk';
+      } else {
+        dirEl.textContent = 'ALACAK (TL) SÜTUNU';
+        dirEl.className = 'font-semibold ml-1 text-accent';
+      }
+    }
+
+    async function saveJournalEntry(e) {
+      e.preventDefault();
+      const tarih = document.getElementById('jrnDate').value;
+      const evrak_no = document.getElementById('jrnDocNo').value.trim();
+      const cari_id = document.getElementById('jrnAccountId').value;
+      const islem_cinsi = document.getElementById('jrnType').value;
+      const matrah = parseFloat(document.getElementById('jrnMatrah').value) || 0;
+      const kdv_orani = parseFloat(document.getElementById('jrnKdv').value) || 0;
+      const vade_tarihi = document.getElementById('jrnDueDate').value || null;
+      const aciklama = document.getElementById('jrnNote').value.trim();
+
+      if (!tarih || !cari_id || matrah <= 0) return;
+
+      const genelToplam = Number((matrah * (1 + kdv_orani / 100)).toFixed(2));
+      const isBorc = (islem_cinsi === 'Satış Faturası' || islem_cinsi === 'Ödeme' || islem_cinsi === 'Nakit Ödeme');
+
+      const btn = document.getElementById('jrnSubmitBtn');
+      btn.disabled = true;
+      btn.textContent = 'Kaydediliyor...';
+
+      const newHareket = {
+        id: generateUUID(),
+        tarih,
+        evrak_no: evrak_no || null,
+        cari_id,
+        islem_cinsi,
+        matrah,
+        kdv_orani,
+        borc: isBorc ? genelToplam : 0,
+        alacak: isBorc ? 0 : genelToplam,
+        vade_tarihi,
+        aciklama: aciklama || null,
+        olusturma_tarihi: new Date().toISOString()
+      };
+
+      try {
+        if (isCloudConnected && supabaseClient) {
+          const { data, error } = await supabaseClient
+            .from('hareketler')
+            .insert([{
+              id: newHareket.id,
+              tarih: newHareket.tarih,
+              evrak_no: newHareket.evrak_no,
+              cari_id: newHareket.cari_id,
+              islem_cinsi: newHareket.islem_cinsi,
+              matrah: newHareket.matrah,
+              kdv_orani: newHareket.kdv_orani,
+              borc: newHareket.borc,
+              alacak: newHareket.alacak,
+              vade_tarihi: newHareket.vade_tarihi,
+              aciklama: newHareket.aciklama
+            }])
+            .select()
+            .single();
+
+          if (error) throw error;
+          if (data) Object.assign(newHareket, data);
+        }
+
+        state.hareketler.unshift(newHareket);
+        saveLocalCache();
+        closeJournalModal();
+        renderAll();
+        showToast(`${islem_cinsi} (${formatCurrency(genelToplam)}) kaydedildi.`);
+      } catch (err) {
+        console.error('Hareket kayıt hatası:', err);
+        showToast('Kayıt hatası: ' + (err.message || 'Sunucu hatası'), true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Jurnale Kaydet ↵';
+      }
+    }
+
+    function deleteJournalEntry(id) {
+      openConfirmModal('Bu hareket kaydını silmek istediğinize emin misiniz?', async () => {
+        try {
+          if (isCloudConnected && supabaseClient) {
+            const { error } = await supabaseClient.from('hareketler').delete().eq('id', id);
+            if (error) throw error;
+          }
+          state.hareketler = state.hareketler.filter(h => h.id !== id);
+          saveLocalCache();
+          renderAll();
+          showToast('Hareket kaydı silindi.');
+        } catch (err) {
+          showToast('Silme hatası: ' + (err.message || ''), true);
+        }
+      });
+    }
+
+    /**
+     * 5. ARAMA, DIŞA/İÇE AKTARMA VE KLAVYE KISAYOLLARI
+     */
+    function handleSearch(val) {
+      state.searchQuery = val;
+      const clearBtn = document.getElementById('clearSearchBtn');
+      const hint = document.getElementById('searchShortcutHint');
+
+      if (val.trim().length > 0) {
+        clearBtn.classList.remove('hidden');
+        hint.classList.add('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+        hint.classList.remove('hidden');
+      }
+
+      renderJournalTable();
+      renderAccountsTable();
+    }
+
+    function clearSearch() {
+      document.getElementById('globalSearchInput').value = '';
+      handleSearch('');
+    }
+
+    function exportCSV() {
+      if (state.cariler.length === 0 && state.hareketler.length === 0) {
+        showToast('Dışa aktarılacak kayıt bulunmuyor.', true);
+        return;
+      }
+
+      let csv = '\uFEFF';
+      csv += '--- CARI KARTLAR ---\n';
+      csv += 'Cari Kodu;Firma Adi;Cari Tipi;Baslangic Bakiyesi;Toplam Borc;Toplam Alacak;Guncel Bakiye;Vade Gunu\n';
+
+      state.cariler.forEach(c => {
+        const st = computeAccountStats(c);
+        csv += `${c.kod || ''};"${c.ad}";${c.tip};${st.baslangic.toFixed(2)};${st.toplamBorc.toFixed(2)};${st.toplamAlacak.toFixed(2)};${st.guncelBakiye.toFixed(2)};${c.vade_gun || 0}\n`;
+      });
+
+      csv += '\n--- FATURA FINANS JURNALI ---\n';
+      csv += 'Tarih;Evrak No;Cari Adi;Islem Cinsi;Matrah;KDV %;Borc;Alacak;Vade Tarihi;Aciklama\n';
+
+      state.hareketler.forEach(h => {
+        const c = state.cariler.find(x => x.id === h.cari_id);
+        csv += `${formatDateTR(h.tarih)};"${h.evrak_no || ''}";"${c ? c.ad : ''}";${h.islem_cinsi};${Number(h.matrah).toFixed(2)};%${Number(h.kdv_orani)};${Number(h.borc).toFixed(2)};${Number(h.alacak).toFixed(2)};${formatDateTR(h.vade_tarihi)};"${h.aciklama || ''}"\n`;
+      });
+
+      downloadBlob(csv, `MS_On_Muhasebe_${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv;charset=utf-8;');
+      showToast('CSV dosyası indirildi.');
+    }
+
+    function exportJSON() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        cariler: state.cariler,
+        hareketler: state.hareketler
+      };
+      downloadBlob(JSON.stringify(payload, null, 2), `MS_On_Muhasebe_Yedek_${new Date().toISOString().slice(0, 10)}.json`, 'application/json');
+      showToast('JSON yedek dosyası indirildi.');
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (Array.isArray(data.cariler) && Array.isArray(data.hareketler)) {
+            state.cariler = data.cariler;
+            state.hareketler = data.hareketler;
+            saveLocalCache();
+            renderAll();
+            showToast(`Yedek yerel önbelleğe yüklendi (${state.cariler.length} cari, ${state.hareketler.length} hareket). Buluta göndermek için Veritabanı → Yerel Verileri Buluta Aktar butonunu kullanabilirsiniz.`);
+          } else {
+            showToast('Geçersiz JSON yedek formatı.', true);
+          }
+        } catch (err) {
+          showToast('Dosya okunamadı.', true);
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function downloadBlob(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function openConfirmModal(msg, onConfirm) {
+      document.getElementById('confirmModalMessage').textContent = msg;
+      pendingConfirmCallback = onConfirm;
+      document.getElementById('confirmModalActionBtn').onclick = async () => {
+        if (pendingConfirmCallback) await pendingConfirmCallback();
+        closeConfirmModal();
+      };
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').classList.add('hidden');
+      pendingConfirmCallback = null;
+    }
+
+    let toastTimer = null;
+    function showToast(msg, isError = false) {
+      const banner = document.getElementById('toastBanner');
+      const dot = document.getElementById('toastDot');
+      const text = document.getElementById('toastMessage');
+
+      text.textContent = msg;
+      dot.className = `w-2 h-2 rounded-full inline-block ${isError ? 'bg-accent' : 'bg-statusOk'}`;
+      banner.classList.remove('hidden');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, 4500);
+    }
+
+    function hideToast() {
+      document.getElementById('toastBanner').classList.add('hidden');
+    }
+
+    function setupKeyboardShortcuts() {
+      document.addEventListener('keydown', (e) => {
+        const tag = document.activeElement.tagName.toLowerCase();
+        const isTyping = tag === 'input' || tag === 'textarea' || tag === 'select';
+
+        if (e.key === 'Escape') {
+          if (!document.getElementById('confirmModal').classList.contains('hidden')) return closeConfirmModal();
+          if (!document.getElementById('accountModal').classList.contains('hidden')) return closeAccountModal();
+          if (!document.getElementById('journalModal').classList.contains('hidden')) return closeJournalModal();
+          if (!document.getElementById('dbSettingsModal').classList.contains('hidden')) return closeDbSettingsModal();
+          if (state.searchQuery) {
+            clearSearch();
+            document.activeElement.blur();
+          }
+          return;
+        }
+
+        if (isTyping) return;
+
+        if (e.key === '/') {
+          e.preventDefault();
+          document.getElementById('globalSearchInput').focus();
+        } else if (e.key === '1') {
+          switchTab('journal');
+        } else if (e.key === '2') {
+          switchTab('accounts');
+        } else if (e.key === '3') {
+          switchTab('statement');
+        } else if (e.key.toLowerCase() === 'n') {
+          e.preventDefault();
+          openJournalModal();
+        } else if (e.key.toLowerCase() === 'c') {
+          e.preventDefault();
+          openAccountModal();
+        }
+      });
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>
