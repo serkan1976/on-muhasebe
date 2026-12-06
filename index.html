@@ -117,6 +117,16 @@
     .btn-sm { padding: 3px 8px; font-size: 11px; }
     .btn-danger { color: var(--red); border-color: #fca5a5; }
     .btn-danger:hover { background: var(--red-bg); }
+    .btn-danger-confirm {
+      background: var(--red) !important;
+      color: #fff !important;
+      border-color: var(--red) !important;
+      animation: pulseConfirm 0.6s infinite alternate;
+    }
+    @keyframes pulseConfirm {
+      from { opacity: 1; }
+      to { opacity: 0.78; }
+    }
     .btn-success { color: var(--green); border-color: #86efac; background: var(--green-bg); }
     .btn-blue { color: var(--blue); border-color: #93c5fd; background: var(--blue-bg); }
 
@@ -190,7 +200,7 @@
 
     /* MAIN CONTAINER */
     .container {
-      max-width: 1360px;
+      max-width: 1380px;
       margin: 20px auto;
       padding: 0 24px;
     }
@@ -310,6 +320,7 @@
     tr:hover td { background: #faf9f5; }
     .num { font-family: var(--mono); text-align: right; white-space: nowrap; }
     .mono { font-family: var(--mono); }
+    .action-group { display: inline-flex; gap: 5px; align-items: center; white-space: nowrap; }
 
     .pill {
       font-family: var(--mono);
@@ -544,7 +555,7 @@
               <th class="num">Vade (Gün)</th>
               <th class="num">Devir Bakiye</th>
               <th class="num">Güncel Net Bakiye</th>
-              <th>İşlem</th>
+              <th>İşlemler</th>
             </tr>
           </thead>
           <tbody id="carilerBody"></tbody>
@@ -612,7 +623,7 @@
               <th>Ağırlık / Kap</th>
               <th>Durum &amp; İrsaliye No</th>
               <th>Muhasebe Aksiyonu</th>
-              <th>Sil</th>
+              <th>Düzenle / Sil</th>
             </tr>
           </thead>
           <tbody id="uretimBody"></tbody>
@@ -657,13 +668,14 @@
     </div>
   </div>
 
-  <!-- MODAL: YENİ TESLİM FİŞİ -->
+  <!-- MODAL: TESLİM FİŞİ (YENİ & DÜZENLE) -->
   <div id="modalTeslim" class="modal-backdrop hidden">
     <div class="modal">
       <div class="modal-head">
-        <span class="modal-title">ÜRETİM TESLİM FİŞİ GİRİŞİ (MUHASEBEYE SEVK)</span>
+        <span class="modal-title" id="modalTeslimTitle">ÜRETİM TESLİM FİŞİ GİRİŞİ (MUHASEBEYE SEVK)</span>
         <button class="btn btn-sm" onclick="closeModal('modalTeslim')">ESC</button>
       </div>
+      <input type="hidden" id="tfEditId" value="" />
       <div class="form-grid">
         <div class="field">
           <label>Teslim Fişi No *</label>
@@ -730,7 +742,7 @@
       </div>
       <div class="modal-foot">
         <button class="btn" onclick="closeModal('modalTeslim')">İptal</button>
-        <button class="btn btn-accent" onclick="saveTeslimFisi()">Teslim Fişini Muhasebeye Gönder</button>
+        <button class="btn btn-accent" id="btnSaveTeslim" onclick="saveTeslimFisi()">Teslim Fişini Muhasebeye Gönder</button>
       </div>
     </div>
   </div>
@@ -819,13 +831,14 @@
     </div>
   </div>
 
-  <!-- MODAL: YENİ CARİ -->
+  <!-- MODAL: CARİ KART (YENİ & DÜZENLE) -->
   <div id="modalCari" class="modal-backdrop hidden">
     <div class="modal">
       <div class="modal-head">
-        <span class="modal-title">YENİ CARİ KART</span>
+        <span class="modal-title" id="modalCariTitle">YENİ CARİ KART</span>
         <button class="btn btn-sm" onclick="closeModal('modalCari')">ESC</button>
       </div>
+      <input type="hidden" id="crEditId" value="" />
       <div class="form-grid">
         <div class="field">
           <label>Cari Kodu</label>
@@ -853,7 +866,7 @@
       </div>
       <div class="modal-foot">
         <button class="btn" onclick="closeModal('modalCari')">İptal</button>
-        <button class="btn btn-primary" onclick="saveCari()">Cari Kartı Kaydet</button>
+        <button class="btn btn-primary" id="btnSaveCari" onclick="saveCari()">Cari Kartı Kaydet</button>
       </div>
     </div>
   </div>
@@ -867,6 +880,10 @@
   };
   let sbClient = null;
   let isCloudConnected = false;
+
+  // İKİ AŞAMALI SİLME ONAY DURUMU
+  let pendingDeleteKey = null;
+  let pendingDeleteTimer = null;
 
   const todayStr = () => new Date().toISOString().split('T')[0];
   const fmtMoney = (n) => Number(n || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' TRY';
@@ -884,6 +901,23 @@
     localStorage.setItem('ms_cariler', JSON.stringify(state.cariler));
     localStorage.setItem('ms_hareketler', JSON.stringify(state.hareketler));
     localStorage.setItem('ms_teslimler', JSON.stringify(state.teslimler));
+  }
+
+  // İKİ AŞAMALI SİLME YARDIMCISI
+  function requestTwoStepDelete(key, onConfirmed) {
+    if (pendingDeleteKey === key) {
+      clearTimeout(pendingDeleteTimer);
+      pendingDeleteKey = null;
+      onConfirmed();
+    } else {
+      pendingDeleteKey = key;
+      renderAll();
+      clearTimeout(pendingDeleteTimer);
+      pendingDeleteTimer = setTimeout(() => {
+        pendingDeleteKey = null;
+        renderAll();
+      }, 4000);
+    }
   }
 
   // SUPABASE CONNECTION
@@ -904,8 +938,6 @@
       state.hareketler = resH.data || [];
       if (!resT.error) {
         state.teslimler = resT.data || [];
-      } else {
-        console.warn('teslim_fisleri tablosu henüz oluşturulmamış olabilir:', resT.error.message);
       }
 
       saveLocal();
@@ -960,42 +992,107 @@
   function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
   function populateCariSelects() {
+    const currentEkstre = document.getElementById('ekstreCariSelect').value;
     const opts = state.cariler.map(c => `<option value="${c.id}">${c.ad} (${c.tip})</option>`).join('');
     const emptyOpt = '<option value="">-- Önce Cari Kart Ekleyin --</option>';
     document.getElementById('hrCari').innerHTML = opts || emptyOpt;
     document.getElementById('ekstreCariSelect').innerHTML = opts || emptyOpt;
+    if (currentEkstre && state.cariler.some(c => c.id === currentEkstre)) {
+      document.getElementById('ekstreCariSelect').value = currentEkstre;
+    }
     const musteriler = state.cariler.filter(c => c.tip === 'Müşteri').map(c => `<option value="${c.id}">${c.ad}</option>`).join('');
     document.getElementById('tfCari').innerHTML = musteriler || opts || emptyOpt;
   }
 
-  // CARİ İŞLEMLERİ
-  function openCariModal() {
-    document.getElementById('crKod').value = 'C-' + String(state.cariler.length + 1).padStart(3, '0');
-    document.getElementById('crAd').value = '';
-    document.getElementById('crBakiye').value = '0';
+  // CARİ İŞLEMLERİ (YENİ + DÜZENLE + İKİ AŞAMALI SİLME)
+  function openCariModal(editId = '') {
+    document.getElementById('crEditId').value = editId;
+    if (editId) {
+      const c = state.cariler.find(x => x.id === editId);
+      if (!c) return;
+      document.getElementById('modalCariTitle').textContent = 'CARİ KART DÜZENLE';
+      document.getElementById('btnSaveCari').textContent = 'Değişiklikleri Kaydet';
+      document.getElementById('crKod').value = c.kod || '';
+      document.getElementById('crTip').value = c.tip || 'Müşteri';
+      document.getElementById('crAd').value = c.ad || '';
+      document.getElementById('crBakiye').value = c.baslangic_bakiye || 0;
+      document.getElementById('crVade').value = c.vade_gun || 30;
+    } else {
+      document.getElementById('modalCariTitle').textContent = 'YENİ CARİ KART';
+      document.getElementById('btnSaveCari').textContent = 'Cari Kartı Kaydet';
+      document.getElementById('crKod').value = 'C-' + String(state.cariler.length + 1).padStart(3, '0');
+      document.getElementById('crTip').value = 'Müşteri';
+      document.getElementById('crAd').value = '';
+      document.getElementById('crBakiye').value = '0';
+      document.getElementById('crVade').value = '30';
+    }
     openModal('modalCari');
   }
 
   async function saveCari() {
+    const editId = document.getElementById('crEditId').value;
     const ad = document.getElementById('crAd').value.trim();
     if (!ad) return alert('Firma unvanı zorunludur.');
-    const item = {
-      id: genId('cari'),
+
+    const payload = {
       kod: document.getElementById('crKod').value.trim(),
       ad,
       tip: document.getElementById('crTip').value,
       baslangic_bakiye: parseFloat(document.getElementById('crBakiye').value) || 0,
       vade_gun: parseInt(document.getElementById('crVade').value) || 30
     };
-    state.cariler.push(item);
-    saveLocal();
-    if (isCloudConnected && sbClient) {
-      const { error } = await sbClient.from('cariler').insert([item]);
-      if (error) showBanner('Bulut kayıt hatası: ' + error.message, 'error');
+
+    if (editId) {
+      const idx = state.cariler.findIndex(c => c.id === editId);
+      if (idx !== -1) {
+        const oldAd = state.cariler[idx].ad;
+        state.cariler[idx] = { ...state.cariler[idx], ...payload };
+        if (oldAd !== ad) {
+          state.hareketler.forEach(h => { if (h.cari_id === editId) h.cari_ad = ad; });
+          state.teslimler.forEach(t => { if (t.cari_id === editId) t.cari_ad = ad; });
+        }
+        saveLocal();
+        if (isCloudConnected && sbClient) {
+          const { error } = await sbClient.from('cariler').update(payload).eq('id', editId);
+          if (error) showBanner('Bulut güncelleme hatası: ' + error.message, 'error');
+          if (oldAd !== ad) {
+            await sbClient.from('hareketler').update({ cari_ad: ad }).eq('cari_id', editId);
+            await sbClient.from('teslim_fisleri').update({ cari_ad: ad }).eq('cari_id', editId);
+          }
+        }
+        showBanner('Cari kart güncellendi: ' + ad, 'success');
+      }
+    } else {
+      const item = { id: genId('cari'), ...payload };
+      state.cariler.push(item);
+      saveLocal();
+      if (isCloudConnected && sbClient) {
+        const { error } = await sbClient.from('cariler').insert([item]);
+        if (error) showBanner('Bulut kayıt hatası: ' + error.message, 'error');
+      }
+      showBanner('Cari kart kaydedildi: ' + ad, 'success');
     }
+
     closeModal('modalCari');
     renderAll();
-    showBanner('Cari kart kaydedildi: ' + ad, 'success');
+  }
+
+  function handleDeleteCari(id) {
+    const hasHareket = state.hareketler.some(h => h.cari_id === id);
+    const hasTeslim = state.teslimler.some(t => t.cari_id === id);
+    if (hasHareket || hasTeslim) {
+      return showBanner('Bu cari karta bağlı hareket veya teslim fişi var. Önce ilgili kayıtları silmelisiniz.', 'error');
+    }
+    requestTwoStepDelete('cari_' + id, async () => {
+      state.cariler = state.cariler.filter(c => c.id !== id);
+      saveLocal();
+      if (isCloudConnected && sbClient) {
+        const { error } = await sbClient.from('cariler').delete().eq('id', id);
+        if (error) showBanner('Bulut silme hatası: ' + error.message, 'error');
+      }
+      renderAll();
+      showBanner('Cari kart kalıcı olarak silindi.', 'success');
+    });
   }
 
   // HAREKET İŞLEMLERİ
@@ -1049,39 +1146,66 @@
     showBanner('Finans hareketi işlendi.', 'success');
   }
 
-  async function deleteHareket(id) {
-    if (!confirm('Bu hareketi silmek istediğinize emin misiniz?')) return;
-    state.hareketler = state.hareketler.filter(h => h.id !== id);
-    saveLocal();
-    if (isCloudConnected && sbClient) await sbClient.from('hareketler').delete().eq('id', id);
-    renderAll();
+  function handleDeleteHareket(id) {
+    requestTwoStepDelete('hr_' + id, async () => {
+      state.hareketler = state.hareketler.filter(h => h.id !== id);
+      saveLocal();
+      if (isCloudConnected && sbClient) await sbClient.from('hareketler').delete().eq('id', id);
+      renderAll();
+      showBanner('Hareket silindi.', 'success');
+    });
   }
 
-  // TESLİM FİŞİ & İRSALİYE İŞLEMLERİ
-  function openTeslimModal() {
+  // TESLİM FİŞİ & İRSALİYE İŞLEMLERİ (YENİ + DÜZENLE + İKİ AŞAMALI SİLME)
+  function openTeslimModal(editId = '') {
     populateCariSelects();
-    document.getElementById('tfFisNo').value = 'TF-' + new Date().getFullYear() + '-' + String(state.teslimler.length + 1).padStart(3, '0');
-    document.getElementById('tfTarih').value = todayStr();
-    document.getElementById('tfIsEmri').value = '';
-    document.getElementById('tfParcaKodu').value = '';
-    document.getElementById('tfParcaAdi').value = '';
-    document.getElementById('tfAdet').value = '1';
-    document.getElementById('tfBirimFiyat').value = '0';
-    document.getElementById('tfAgirlik').value = '0';
-    document.getElementById('tfKap').value = '1';
-    document.getElementById('tfAciklama').value = '';
+    document.getElementById('tfEditId').value = editId;
+    if (editId) {
+      const tf = state.teslimler.find(x => x.id === editId);
+      if (!tf) return;
+      document.getElementById('modalTeslimTitle').textContent = 'TESLİM FİŞİ DÜZENLE (' + tf.fis_no + ')';
+      document.getElementById('btnSaveTeslim').textContent = 'Değişiklikleri Kaydet';
+      document.getElementById('tfFisNo').value = tf.fis_no || '';
+      document.getElementById('tfTarih').value = tf.tarih || todayStr();
+      document.getElementById('tfCari').value = tf.cari_id || '';
+      document.getElementById('tfIsEmri').value = tf.is_emri_no || '';
+      document.getElementById('tfParcaKodu').value = tf.parca_kodu || '';
+      document.getElementById('tfParcaAdi').value = tf.parca_adi || '';
+      document.getElementById('tfAdet').value = tf.adet || 1;
+      document.getElementById('tfBirim').value = tf.birim || 'Adet';
+      document.getElementById('tfBirimFiyat').value = tf.birim_fiyat || 0;
+      document.getElementById('tfKdv').value = String(tf.kdv_oran ?? 20);
+      document.getElementById('tfAgirlik').value = tf.agirlik_kg || 0;
+      document.getElementById('tfKap').value = tf.kap_sayisi || 1;
+      document.getElementById('tfAciklama').value = tf.aciklama || '';
+    } else {
+      document.getElementById('modalTeslimTitle').textContent = 'ÜRETİM TESLİM FİŞİ GİRİŞİ (MUHASEBEYE SEVK)';
+      document.getElementById('btnSaveTeslim').textContent = 'Teslim Fişini Muhasebeye Gönder';
+      document.getElementById('tfFisNo').value = 'TF-' + new Date().getFullYear() + '-' + String(state.teslimler.length + 1).padStart(3, '0');
+      document.getElementById('tfTarih').value = todayStr();
+      document.getElementById('tfIsEmri').value = '';
+      document.getElementById('tfParcaKodu').value = '';
+      document.getElementById('tfParcaAdi').value = '';
+      document.getElementById('tfAdet').value = '1';
+      document.getElementById('tfBirim').value = 'Adet';
+      document.getElementById('tfBirimFiyat').value = '0';
+      document.getElementById('tfKdv').value = '20';
+      document.getElementById('tfAgirlik').value = '0';
+      document.getElementById('tfKap').value = '1';
+      document.getElementById('tfAciklama').value = '';
+    }
     openModal('modalTeslim');
   }
 
   async function saveTeslimFisi() {
+    const editId = document.getElementById('tfEditId').value;
     const cariId = document.getElementById('tfCari').value;
     const cari = state.cariler.find(c => c.id === cariId);
     if (!cari) return alert('Lütfen müşteri cari kartı seçin.');
     const parcaAdi = document.getElementById('tfParcaAdi').value.trim();
     if (!parcaAdi) return alert('Ürün / parça adı zorunludur.');
 
-    const item = {
-      id: genId('tf'),
+    const payload = {
       fis_no: document.getElementById('tfFisNo').value.trim() || 'TF-001',
       tarih: document.getElementById('tfTarih').value || todayStr(),
       cari_id: cari.id,
@@ -1095,22 +1219,40 @@
       kdv_oran: parseFloat(document.getElementById('tfKdv').value) || 20,
       agirlik_kg: parseFloat(document.getElementById('tfAgirlik').value) || 0,
       kap_sayisi: parseInt(document.getElementById('tfKap').value) || 1,
-      durum: 'Sevk Bekliyor',
-      irsaliye_no: '',
-      irsaliye_tarihi: null,
-      fatura_no: '',
       aciklama: document.getElementById('tfAciklama').value.trim()
     };
 
-    state.teslimler.unshift(item);
-    saveLocal();
-    if (isCloudConnected && sbClient) {
-      const { error } = await sbClient.from('teslim_fisleri').insert([item]);
-      if (error) showBanner('Bulut kayıt hatası (SQL tablosunu kontrol edin): ' + error.message, 'error');
+    if (editId) {
+      const idx = state.teslimler.findIndex(t => t.id === editId);
+      if (idx !== -1) {
+        state.teslimler[idx] = { ...state.teslimler[idx], ...payload };
+        saveLocal();
+        if (isCloudConnected && sbClient) {
+          const { error } = await sbClient.from('teslim_fisleri').update(payload).eq('id', editId);
+          if (error) showBanner('Bulut güncelleme hatası: ' + error.message, 'error');
+        }
+        showBanner('Teslim fişi güncellendi: ' + payload.fis_no, 'success');
+      }
+    } else {
+      const item = {
+        id: genId('tf'),
+        ...payload,
+        durum: 'Sevk Bekliyor',
+        irsaliye_no: '',
+        irsaliye_tarihi: null,
+        fatura_no: ''
+      };
+      state.teslimler.unshift(item);
+      saveLocal();
+      if (isCloudConnected && sbClient) {
+        const { error } = await sbClient.from('teslim_fisleri').insert([item]);
+        if (error) showBanner('Bulut kayıt hatası (SQL tablosunu kontrol edin): ' + error.message, 'error');
+      }
+      showBanner('Teslim fişi muhasebe sevkiyat listesine eklendi.', 'success');
     }
+
     closeModal('modalTeslim');
     renderAll();
-    showBanner('Teslim fişi muhasebe sevkiyat listesine eklendi.', 'success');
   }
 
   function openIrsaliyeModal(id) {
@@ -1194,12 +1336,17 @@
     showBanner(`${ftrNo} nolu satış faturası oluşturuldu ve cari hesaba işlendi.`, 'success');
   }
 
-  async function deleteTeslim(id) {
-    if (!confirm('Bu teslim fişini silmek istediğinize emin misiniz?')) return;
-    state.teslimler = state.teslimler.filter(t => t.id !== id);
-    saveLocal();
-    if (isCloudConnected && sbClient) await sbClient.from('teslim_fisleri').delete().eq('id', id);
-    renderAll();
+  function handleDeleteTeslim(id) {
+    requestTwoStepDelete('tf_' + id, async () => {
+      state.teslimler = state.teslimler.filter(t => t.id !== id);
+      saveLocal();
+      if (isCloudConnected && sbClient) {
+        const { error } = await sbClient.from('teslim_fisleri').delete().eq('id', id);
+        if (error) showBanner('Bulut silme hatası: ' + error.message, 'error');
+      }
+      renderAll();
+      showBanner('Teslim fişi silindi.', 'success');
+    });
   }
 
   // RENDER FUNCTIONS
@@ -1248,21 +1395,28 @@
       return;
     }
 
-    tbody.innerHTML = rows.map(h => `
-      <tr>
-        <td class="mono">${h.tarih}</td>
-        <td class="mono"><strong>${h.evrak_no || '-'}</strong></td>
-        <td><strong>${h.cari_ad}</strong></td>
-        <td><span class="pill ${h.borc > 0 ? 'pill-borc' : 'pill-alacak'}">${h.tip}</span></td>
-        <td class="num">${fmtMoney(h.matrah)}</td>
-        <td class="num">%${h.kdv_oran || 0}</td>
-        <td class="num" style="color:var(--red);">${h.borc > 0 ? fmtMoney(h.borc) : '-'}</td>
-        <td class="num" style="color:var(--green);">${h.alacak > 0 ? fmtMoney(h.alacak) : '-'}</td>
-        <td class="mono">${h.vade_tarihi || '-'}</td>
-        <td>${h.aciklama || '-'}</td>
-        <td><button class="btn btn-sm btn-danger" onclick="deleteHareket('${h.id}')">Sil</button></td>
-      </tr>
-    `).join('');
+    tbody.innerHTML = rows.map(h => {
+      const isConfirm = pendingDeleteKey === 'hr_' + h.id;
+      return `
+        <tr>
+          <td class="mono">${h.tarih}</td>
+          <td class="mono"><strong>${h.evrak_no || '-'}</strong></td>
+          <td><strong>${h.cari_ad}</strong></td>
+          <td><span class="pill ${h.borc > 0 ? 'pill-borc' : 'pill-alacak'}">${h.tip}</span></td>
+          <td class="num">${fmtMoney(h.matrah)}</td>
+          <td class="num">%${h.kdv_oran || 0}</td>
+          <td class="num" style="color:var(--red);">${h.borc > 0 ? fmtMoney(h.borc) : '-'}</td>
+          <td class="num" style="color:var(--green);">${h.alacak > 0 ? fmtMoney(h.alacak) : '-'}</td>
+          <td class="mono">${h.vade_tarihi || '-'}</td>
+          <td>${h.aciklama || '-'}</td>
+          <td>
+            <button class="btn btn-sm ${isConfirm ? 'btn-danger-confirm' : 'btn-danger'}" onclick="handleDeleteHareket('${h.id}')">
+              ${isConfirm ? 'Onayla?' : 'Sil'}
+            </button>
+          </td>
+        </tr>
+      `;
+    }).join('');
   }
 
   function renderCariler() {
@@ -1284,6 +1438,7 @@
     tbody.innerHTML = rows.map(c => {
       const cH = state.hareketler.filter(h => h.cari_id === c.id);
       const net = (Number(c.baslangic_bakiye) || 0) + cH.reduce((s, h) => s + (Number(h.borc) || 0) - (Number(h.alacak) || 0), 0);
+      const isConfirm = pendingDeleteKey === 'cari_' + c.id;
       return `
         <tr>
           <td class="mono">${c.kod || '-'}</td>
@@ -1292,7 +1447,15 @@
           <td class="num">${c.vade_gun || 0} Gün</td>
           <td class="num">${fmtMoney(c.baslangic_bakiye)}</td>
           <td class="num"><strong>${fmtMoney(net)}</strong></td>
-          <td><button class="btn btn-sm" onclick="goToEkstre('${c.id}')">Ekstre Gör</button></td>
+          <td>
+            <div class="action-group">
+              <button class="btn btn-sm" onclick="goToEkstre('${c.id}')">Ekstre</button>
+              <button class="btn btn-sm btn-blue" onclick="openCariModal('${c.id}')">Düzenle</button>
+              <button class="btn btn-sm ${isConfirm ? 'btn-danger-confirm' : 'btn-danger'}" onclick="handleDeleteCari('${c.id}')">
+                ${isConfirm ? 'Onayla?' : 'Sil'}
+              </button>
+            </div>
+          </td>
         </tr>
       `;
     }).join('');
@@ -1365,6 +1528,7 @@
 
     tbody.innerHTML = rows.map(t => {
       const toplam = (Number(t.adet) || 0) * (Number(t.birim_fiyat) || 0);
+      const isConfirm = pendingDeleteKey === 'tf_' + t.id;
       let durumBadge = `<span class="pill pill-pending">Sevk Bekliyor</span>`;
       let aksiyonBtn = `<button class="btn btn-sm btn-blue" onclick="openIrsaliyeModal('${t.id}')">İrsaliye Kes →</button>`;
 
@@ -1388,7 +1552,14 @@
           <td class="mono">${t.agirlik_kg || 0} kg / ${t.kap_sayisi || 1} Kap</td>
           <td>${durumBadge}</td>
           <td>${aksiyonBtn}</td>
-          <td><button class="btn btn-sm btn-danger" onclick="deleteTeslim('${t.id}')">Sil</button></td>
+          <td>
+            <div class="action-group">
+              <button class="btn btn-sm btn-blue" onclick="openTeslimModal('${t.id}')">Düzenle</button>
+              <button class="btn btn-sm ${isConfirm ? 'btn-danger-confirm' : 'btn-danger'}" onclick="handleDeleteTeslim('${t.id}')">
+                ${isConfirm ? 'Onayla?' : 'Sil'}
+              </button>
+            </div>
+          </td>
         </tr>
       `;
     }).join('');
