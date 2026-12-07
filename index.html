@@ -75,6 +75,11 @@
       color: var(--amber);
       border-color: #f59e0b;
     }
+    .status-syncing {
+      background: var(--blue-bg);
+      color: var(--blue);
+      border-color: #3b82f6;
+    }
     .status-online {
       background: var(--green-bg);
       color: var(--green);
@@ -433,6 +438,7 @@
       <span id="dbStatusBadge" class="status-badge status-offline">○ YEREL MOD (OFFLINE)</span>
     </div>
     <div class="top-actions">
+      <button class="btn" id="btnManualSync" onclick="runAutoSync(false)">↻ Eşitle</button>
       <button class="btn" onclick="openModal('modalDb')">Veritabanı</button>
       <button class="btn" onclick="exportCSV()">CSV İndir</button>
       <button class="btn" onclick="exportJSON()">Yedekle (JSON)</button>
@@ -634,7 +640,7 @@
 
   <!-- FOOTER -->
   <footer class="footer-bar">
-    <span>MS // ÖN MUHASEBE · Üretim Teslim Fişi + İrsaliye + Cari PostgreSQL</span>
+    <span id="footerSyncInfo">MS // ÖN MUHASEBE · Hibrit Offline-First + Otomatik Bulut Senkronizasyonu</span>
     <span>[1] Jurnal &nbsp; [2] Cariler &nbsp; [3] Ekstre &nbsp; [4] Teslim Fişi &nbsp; [N] Hareket &nbsp; [T] Teslim Fişi &nbsp; [/] Ara</span>
   </footer>
 
@@ -646,7 +652,7 @@
         <button class="btn btn-sm" onclick="closeModal('modalDb')">ESC</button>
       </div>
       <p style="margin-bottom:12px;color:var(--text-muted);font-size:12px;">
-        Supabase panelinizdeki <strong>Project Settings → API Keys (Legacy anon public)</strong> anahtarını yapıştırıp bağlanın. Tüm cihazlarınız ortak PostgreSQL veritabanını kullanır.
+        Supabase panelinizdeki <strong>Project Settings → API Keys (Legacy anon public)</strong> anahtarını yapıştırıp bağlanın. Offline çalışsanız bile internet geldiğinde veriler otomatik eşitlenir.
       </p>
       <div class="form-grid">
         <div class="field form-full">
@@ -659,7 +665,7 @@
         </div>
       </div>
       <div class="modal-foot" style="justify-content:space-between;">
-        <button class="btn" onclick="syncLocalToCloud()">↑ Yerel Verileri Buluta Aktar</button>
+        <button class="btn" onclick="forceFullPush()">↑ Tüm Yerel Verileri Buluta Zorla</button>
         <div style="display:flex;gap:8px;">
           <button class="btn" onclick="closeModal('modalDb')">Kapat</button>
           <button class="btn btn-accent" onclick="saveAndConnectDb()">Bağlan &amp; Kaydet</button>
@@ -872,14 +878,18 @@
   </div>
 
 <script>
-  // STATE
+  // STATE & OFFLINE SYNC QUEUE
   let state = {
     cariler: JSON.parse(localStorage.getItem('ms_cariler') || '[]'),
     hareketler: JSON.parse(localStorage.getItem('ms_hareketler') || '[]'),
     teslimler: JSON.parse(localStorage.getItem('ms_teslimler') || '[]')
   };
+  // Offline iken yapılan işlemleri tutan senkronizasyon kuyruğu
+  let syncQueue = JSON.parse(localStorage.getItem('ms_sync_queue') || '{"upsertCariler":[],"deleteCariler":[],"upsertHareketler":[],"deleteHareketler":[],"upsertTeslimler":[],"deleteTeslimler":[]}');
+
   let sbClient = null;
   let isCloudConnected = false;
+  let isSyncing = false;
 
   // İKİ AŞAMALI SİLME ONAY DURUMU
   let pendingDeleteKey = null;
@@ -888,6 +898,30 @@
   const todayStr = () => new Date().toISOString().split('T')[0];
   const fmtMoney = (n) => Number(n || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' TRY';
   const genId = (prefix) => prefix + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+
+  function getPendingQueueCount() {
+    return (syncQueue.upsertCariler?.length || 0) +
+           (syncQueue.deleteCariler?.length || 0) +
+           (syncQueue.upsertHareketler?.length || 0) +
+           (syncQueue.deleteHareketler?.length || 0) +
+           (syncQueue.upsertTeslimler?.length || 0) +
+           (syncQueue.deleteTeslimler?.length || 0);
+  }
+
+  function updateConnectionUI(status, customText = '') {
+    const badge = document.getElementById('dbStatusBadge');
+    const qCount = getPendingQueueCount();
+    if (status === 'online') {
+      badge.className = 'status-badge status-online';
+      badge.textContent = qCount > 0 ? `● BULUT BAĞLI (Bekleyen: ${qCount})` : '● BULUT BAĞLI (SUPABASE)';
+    } else if (status === 'syncing') {
+      badge.className = 'status-badge status-syncing';
+      badge.textContent = '↻ EŞİTLENİYOR...';
+    } else {
+      badge.className = 'status-badge status-offline';
+      badge.textContent = customText || (qCount > 0 ? `○ OFFLINE (Kuyrukta: ${qCount} işlem)` : '○ YEREL MOD (OFFLINE)');
+    }
+  }
 
   function showBanner(msg, type = 'success') {
     const b = document.getElementById('alertBanner');
@@ -901,6 +935,25 @@
     localStorage.setItem('ms_cariler', JSON.stringify(state.cariler));
     localStorage.setItem('ms_hareketler', JSON.stringify(state.hareketler));
     localStorage.setItem('ms_teslimler', JSON.stringify(state.teslimler));
+    localStorage.setItem('ms_sync_queue', JSON.stringify(syncQueue));
+  }
+
+  function queueUpsert(type, id) {
+    const upKey = 'upsert' + type;
+    const delKey = 'delete' + type;
+    syncQueue[delKey] = (syncQueue[delKey] || []).filter(x => x !== id);
+    if (!syncQueue[upKey].includes(id)) syncQueue[upKey].push(id);
+    saveLocal();
+    updateConnectionUI(isCloudConnected ? 'online' : 'offline');
+  }
+
+  function queueDelete(type, id) {
+    const upKey = 'upsert' + type;
+    const delKey = 'delete' + type;
+    syncQueue[upKey] = (syncQueue[upKey] || []).filter(x => x !== id);
+    if (!syncQueue[delKey].includes(id)) syncQueue[delKey].push(id);
+    saveLocal();
+    updateConnectionUI(isCloudConnected ? 'online' : 'offline');
   }
 
   // İKİ AŞAMALI SİLME YARDIMCISI
@@ -920,11 +973,78 @@
     }
   }
 
-  // SUPABASE CONNECTION
-  async function initSupabase(url, key, silent = false) {
-    if (!url || !key) return;
+  // OTOMATİK SENKRONİZASYON MOTORU (OFFLINE -> ONLINE)
+  async function runAutoSync(silent = true) {
+    const url = (localStorage.getItem('ms_sb_url') || document.getElementById('dbUrlInput').value || '').trim();
+    const key = (localStorage.getItem('ms_sb_key') || document.getElementById('dbKeyInput').value || '').trim();
+
+    if (!url || !key) {
+      isCloudConnected = false;
+      updateConnectionUI('offline');
+      return;
+    }
+
+    if (!navigator.onLine) {
+      isCloudConnected = false;
+      updateConnectionUI('offline');
+      if (!silent) showBanner('İnternet bağlantısı yok. Veriler yerelde güvende, internet gelince otomatik eşitlenecek.', 'error');
+      return;
+    }
+
+    if (isSyncing) return;
+    isSyncing = true;
+    const hadPending = getPendingQueueCount() > 0;
+    updateConnectionUI('syncing');
+
     try {
-      sbClient = window.supabase.createClient(url.trim(), key.trim());
+      if (!sbClient) {
+        sbClient = window.supabase.createClient(url, key);
+      }
+
+      // 1. Offline iken silinen kayıtları buluttan sil
+      if (syncQueue.deleteTeslimler.length) {
+        const { error } = await sbClient.from('teslim_fisleri').delete().in('id', syncQueue.deleteTeslimler);
+        if (!error) syncQueue.deleteTeslimler = [];
+      }
+      if (syncQueue.deleteHareketler.length) {
+        const { error } = await sbClient.from('hareketler').delete().in('id', syncQueue.deleteHareketler);
+        if (!error) syncQueue.deleteHareketler = [];
+      }
+      if (syncQueue.deleteCariler.length) {
+        const { error } = await sbClient.from('cariler').delete().in('id', syncQueue.deleteCariler);
+        if (!error) syncQueue.deleteCariler = [];
+      }
+
+      // 2. Offline iken eklenen/güncellenen kayıtları buluta yaz (Upsert)
+      if (syncQueue.upsertCariler.length) {
+        const items = state.cariler.filter(c => syncQueue.upsertCariler.includes(c.id));
+        if (items.length) {
+          const { error } = await sbClient.from('cariler').upsert(items);
+          if (!error) syncQueue.upsertCariler = [];
+        } else {
+          syncQueue.upsertCariler = [];
+        }
+      }
+      if (syncQueue.upsertHareketler.length) {
+        const items = state.hareketler.filter(h => syncQueue.upsertHareketler.includes(h.id));
+        if (items.length) {
+          const { error } = await sbClient.from('hareketler').upsert(items);
+          if (!error) syncQueue.upsertHareketler = [];
+        } else {
+          syncQueue.upsertHareketler = [];
+        }
+      }
+      if (syncQueue.upsertTeslimler.length) {
+        const items = state.teslimler.filter(t => syncQueue.upsertTeslimler.includes(t.id));
+        if (items.length) {
+          const { error } = await sbClient.from('teslim_fisleri').upsert(items);
+          if (!error) syncQueue.upsertTeslimler = [];
+        } else {
+          syncQueue.upsertTeslimler = [];
+        }
+      }
+
+      // 3. Buluttaki güncel verileri çek ve yerel ile birleştir
       const [resC, resH, resT] = await Promise.all([
         sbClient.from('cariler').select('*').order('olusturma_tarihi', { ascending: true }),
         sbClient.from('hareketler').select('*').order('tarih', { ascending: false }),
@@ -936,47 +1056,47 @@
 
       state.cariler = resC.data || [];
       state.hareketler = resH.data || [];
-      if (!resT.error) {
-        state.teslimler = resT.data || [];
-      }
+      if (!resT.error) state.teslimler = resT.data || [];
 
       saveLocal();
+      const wasOffline = !isCloudConnected;
       isCloudConnected = true;
-      localStorage.setItem('ms_sb_url', url.trim());
-      localStorage.setItem('ms_sb_key', key.trim());
+      localStorage.setItem('ms_sb_url', url);
+      localStorage.setItem('ms_sb_key', key);
 
-      const badge = document.getElementById('dbStatusBadge');
-      badge.className = 'status-badge status-online';
-      badge.textContent = '● BULUT BAĞLI (SUPABASE)';
-      if (!silent) showBanner('Supabase bulut veritabanına başarıyla bağlanıldı.', 'success');
+      updateConnectionUI('online');
+      const nowTime = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      document.getElementById('footerSyncInfo').textContent = `MS // ÖN MUHASEBE · Son Bulut Eşitleme: ${nowTime}`;
+
+      if (!silent || hadPending || wasOffline) {
+        showBanner(hadPending ? 'İnternet algılandı: Offline bekleyen veriler bulutla otomatik eşitlendi.' : 'Supabase bulut veritabanı ile senkronize edildi.', 'success');
+      }
       renderAll();
     } catch (err) {
-      console.error('Supabase hata:', err);
+      console.warn('Senkronizasyon beklemede:', err.message);
       isCloudConnected = false;
-      const badge = document.getElementById('dbStatusBadge');
-      badge.className = 'status-badge status-offline';
-      badge.textContent = '○ YEREL MOD (OFFLINE)';
-      if (!silent) showBanner('Bağlantı hatası: ' + (err.message || 'URL veya API anahtarını kontrol edin.'), 'error');
+      updateConnectionUI('offline');
+      if (!silent) showBanner('Bağlantı kurulamadı: ' + (err.message || 'İnternet veya API anahtarını kontrol edin.'), 'error');
+    } finally {
+      isSyncing = false;
     }
   }
 
   function saveAndConnectDb() {
-    const url = document.getElementById('dbUrlInput').value;
-    const key = document.getElementById('dbKeyInput').value;
-    initSupabase(url, key, false);
+    const url = document.getElementById('dbUrlInput').value.trim();
+    const key = document.getElementById('dbKeyInput').value.trim();
+    localStorage.setItem('ms_sb_url', url);
+    localStorage.setItem('ms_sb_key', key);
+    sbClient = null;
+    runAutoSync(false);
     closeModal('modalDb');
   }
 
-  async function syncLocalToCloud() {
-    if (!isCloudConnected || !sbClient) return showBanner('Önce veritabanına bağlanmalısınız.', 'error');
-    try {
-      if (state.cariler.length) await sbClient.from('cariler').upsert(state.cariler);
-      if (state.hareketler.length) await sbClient.from('hareketler').upsert(state.hareketler);
-      if (state.teslimler.length) await sbClient.from('teslim_fisleri').upsert(state.teslimler);
-      showBanner('Yerel veriler Supabase bulutuna aktarıldı.', 'success');
-    } catch (e) {
-      showBanner('Aktarım hatası: ' + e.message, 'error');
-    }
+  async function forceFullPush() {
+    state.cariler.forEach(c => queueUpsert('Cariler', c.id));
+    state.hareketler.forEach(h => queueUpsert('Hareketler', h.id));
+    state.teslimler.forEach(t => queueUpsert('Teslimler', t.id));
+    await runAutoSync(false);
   }
 
   // TABS & MODALS
@@ -1004,7 +1124,7 @@
     document.getElementById('tfCari').innerHTML = musteriler || opts || emptyOpt;
   }
 
-  // CARİ İŞLEMLERİ (YENİ + DÜZENLE + İKİ AŞAMALI SİLME)
+  // CARİ İŞLEMLERİ
   function openCariModal(editId = '') {
     document.getElementById('crEditId').value = editId;
     if (editId) {
@@ -1047,34 +1167,25 @@
       if (idx !== -1) {
         const oldAd = state.cariler[idx].ad;
         state.cariler[idx] = { ...state.cariler[idx], ...payload };
+        queueUpsert('Cariler', editId);
         if (oldAd !== ad) {
-          state.hareketler.forEach(h => { if (h.cari_id === editId) h.cari_ad = ad; });
-          state.teslimler.forEach(t => { if (t.cari_id === editId) t.cari_ad = ad; });
+          state.hareketler.forEach(h => { if (h.cari_id === editId) { h.cari_ad = ad; queueUpsert('Hareketler', h.id); } });
+          state.teslimler.forEach(t => { if (t.cari_id === editId) { t.cari_ad = ad; queueUpsert('Teslimler', t.id); } });
         }
         saveLocal();
-        if (isCloudConnected && sbClient) {
-          const { error } = await sbClient.from('cariler').update(payload).eq('id', editId);
-          if (error) showBanner('Bulut güncelleme hatası: ' + error.message, 'error');
-          if (oldAd !== ad) {
-            await sbClient.from('hareketler').update({ cari_ad: ad }).eq('cari_id', editId);
-            await sbClient.from('teslim_fisleri').update({ cari_ad: ad }).eq('cari_id', editId);
-          }
-        }
         showBanner('Cari kart güncellendi: ' + ad, 'success');
       }
     } else {
       const item = { id: genId('cari'), ...payload };
       state.cariler.push(item);
+      queueUpsert('Cariler', item.id);
       saveLocal();
-      if (isCloudConnected && sbClient) {
-        const { error } = await sbClient.from('cariler').insert([item]);
-        if (error) showBanner('Bulut kayıt hatası: ' + error.message, 'error');
-      }
       showBanner('Cari kart kaydedildi: ' + ad, 'success');
     }
 
     closeModal('modalCari');
     renderAll();
+    runAutoSync(true);
   }
 
   function handleDeleteCari(id) {
@@ -1085,13 +1196,11 @@
     }
     requestTwoStepDelete('cari_' + id, async () => {
       state.cariler = state.cariler.filter(c => c.id !== id);
+      queueDelete('Cariler', id);
       saveLocal();
-      if (isCloudConnected && sbClient) {
-        const { error } = await sbClient.from('cariler').delete().eq('id', id);
-        if (error) showBanner('Bulut silme hatası: ' + error.message, 'error');
-      }
       renderAll();
-      showBanner('Cari kart kalıcı olarak silindi.', 'success');
+      showBanner('Cari kart silindi.', 'success');
+      runAutoSync(true);
     });
   }
 
@@ -1136,27 +1245,26 @@
     };
 
     state.hareketler.unshift(item);
+    queueUpsert('Hareketler', item.id);
     saveLocal();
-    if (isCloudConnected && sbClient) {
-      const { error } = await sbClient.from('hareketler').insert([item]);
-      if (error) showBanner('Bulut kayıt hatası: ' + error.message, 'error');
-    }
     closeModal('modalHareket');
     renderAll();
     showBanner('Finans hareketi işlendi.', 'success');
+    runAutoSync(true);
   }
 
   function handleDeleteHareket(id) {
     requestTwoStepDelete('hr_' + id, async () => {
       state.hareketler = state.hareketler.filter(h => h.id !== id);
+      queueDelete('Hareketler', id);
       saveLocal();
-      if (isCloudConnected && sbClient) await sbClient.from('hareketler').delete().eq('id', id);
       renderAll();
       showBanner('Hareket silindi.', 'success');
+      runAutoSync(true);
     });
   }
 
-  // TESLİM FİŞİ & İRSALİYE İŞLEMLERİ (YENİ + DÜZENLE + İKİ AŞAMALI SİLME)
+  // TESLİM FİŞİ & İRSALİYE İŞLEMLERİ
   function openTeslimModal(editId = '') {
     populateCariSelects();
     document.getElementById('tfEditId').value = editId;
@@ -1226,11 +1334,8 @@
       const idx = state.teslimler.findIndex(t => t.id === editId);
       if (idx !== -1) {
         state.teslimler[idx] = { ...state.teslimler[idx], ...payload };
+        queueUpsert('Teslimler', editId);
         saveLocal();
-        if (isCloudConnected && sbClient) {
-          const { error } = await sbClient.from('teslim_fisleri').update(payload).eq('id', editId);
-          if (error) showBanner('Bulut güncelleme hatası: ' + error.message, 'error');
-        }
         showBanner('Teslim fişi güncellendi: ' + payload.fis_no, 'success');
       }
     } else {
@@ -1243,16 +1348,14 @@
         fatura_no: ''
       };
       state.teslimler.unshift(item);
+      queueUpsert('Teslimler', item.id);
       saveLocal();
-      if (isCloudConnected && sbClient) {
-        const { error } = await sbClient.from('teslim_fisleri').insert([item]);
-        if (error) showBanner('Bulut kayıt hatası (SQL tablosunu kontrol edin): ' + error.message, 'error');
-      }
       showBanner('Teslim fişi muhasebe sevkiyat listesine eklendi.', 'success');
     }
 
     closeModal('modalTeslim');
     renderAll();
+    runAutoSync(true);
   }
 
   function openIrsaliyeModal(id) {
@@ -1280,18 +1383,12 @@
     tf.irsaliye_no = irsNo;
     tf.irsaliye_tarihi = irsTarih;
 
+    queueUpsert('Teslimler', id);
     saveLocal();
-    if (isCloudConnected && sbClient) {
-      const { error } = await sbClient.from('teslim_fisleri').update({
-        durum: tf.durum,
-        irsaliye_no: tf.irsaliye_no,
-        irsaliye_tarihi: tf.irsaliye_tarihi
-      }).eq('id', id);
-      if (error) showBanner('Bulut güncelleme hatası: ' + error.message, 'error');
-    }
     closeModal('modalIrsaliye');
     renderAll();
     showBanner(`${tf.fis_no} için ${irsNo} nolu irsaliye kesildi.`, 'success');
+    runAutoSync(true);
   }
 
   async function invoiceFromTeslim(id) {
@@ -1326,26 +1423,23 @@
     tf.durum = 'Faturalandı';
     tf.fatura_no = ftrNo.trim();
     state.hareketler.unshift(yeniHareket);
-    saveLocal();
 
-    if (isCloudConnected && sbClient) {
-      await sbClient.from('hareketler').insert([yeniHareket]);
-      await sbClient.from('teslim_fisleri').update({ durum: 'Faturalandı', fatura_no: ftrNo.trim() }).eq('id', id);
-    }
+    queueUpsert('Hareketler', yeniHareket.id);
+    queueUpsert('Teslimler', id);
+    saveLocal();
     renderAll();
     showBanner(`${ftrNo} nolu satış faturası oluşturuldu ve cari hesaba işlendi.`, 'success');
+    runAutoSync(true);
   }
 
   function handleDeleteTeslim(id) {
     requestTwoStepDelete('tf_' + id, async () => {
       state.teslimler = state.teslimler.filter(t => t.id !== id);
+      queueDelete('Teslimler', id);
       saveLocal();
-      if (isCloudConnected && sbClient) {
-        const { error } = await sbClient.from('teslim_fisleri').delete().eq('id', id);
-        if (error) showBanner('Bulut silme hatası: ' + error.message, 'error');
-      }
       renderAll();
       showBanner('Teslim fişi silindi.', 'success');
+      runAutoSync(true);
     });
   }
 
@@ -1593,9 +1687,12 @@
         state.cariler = parsed.cariler || [];
         state.hareketler = parsed.hareketler || [];
         state.teslimler = parsed.teslimler || [];
+        state.cariler.forEach(c => queueUpsert('Cariler', c.id));
+        state.hareketler.forEach(h => queueUpsert('Hareketler', h.id));
+        state.teslimler.forEach(t => queueUpsert('Teslimler', t.id));
         saveLocal();
         renderAll();
-        showBanner('JSON yedeği yüklendi. Buluta göndermek için Veritabanı -> Yerel Verileri Buluta Aktar kullanın.', 'success');
+        runAutoSync(false);
       } catch (err) {
         showBanner('Geçersiz JSON dosyası.', 'error');
       }
@@ -1632,6 +1729,16 @@
     if (e.key === 'Escape') document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.add('hidden'));
   });
 
+  // İNTERNET GELDİĞİNDE VE PERİYODİK OLARAK OTOMATİK EŞİTLEME
+  window.addEventListener('online', () => {
+    runAutoSync(false);
+  });
+  window.addEventListener('offline', () => {
+    isCloudConnected = false;
+    updateConnectionUI('offline');
+    showBanner('İnternet kesildi. Offline modda çalışmaya devam edebilirsiniz; bağlantı gelince otomatik eşitlenecek.', 'error');
+  });
+
   // BOOT
   window.addEventListener('DOMContentLoaded', () => {
     const savedUrl = localStorage.getItem('ms_sb_url');
@@ -1639,7 +1746,16 @@
     if (savedUrl) document.getElementById('dbUrlInput').value = savedUrl;
     if (savedKey) document.getElementById('dbKeyInput').value = savedKey;
     renderAll();
-    if (savedUrl && savedKey) initSupabase(savedUrl, savedKey, true);
+    if (savedUrl && savedKey) {
+      runAutoSync(true);
+    }
+    // Her 15 saniyede bir internet / kuyruk kontrolü
+    setInterval(() => {
+      const hasCreds = localStorage.getItem('ms_sb_url') && localStorage.getItem('ms_sb_key');
+      if (hasCreds && (!isCloudConnected || getPendingQueueCount() > 0)) {
+        runAutoSync(true);
+      }
+    }, 15000);
   });
 </script>
 </body>
