@@ -37,7 +37,6 @@
       padding-bottom: 52px;
     }
 
-    /* TOP HEADER */
     .topbar {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
@@ -55,7 +54,6 @@
       font-family: var(--mono);
       font-weight: 700;
       font-size: 14px;
-      letter-spacing: 0.03em;
       flex-wrap: wrap;
     }
     .brand-square { width: 12px; height: 12px; background: var(--accent); display: inline-block; }
@@ -87,10 +85,8 @@
     .status-offline { background: var(--amber-bg); color: var(--amber); border-color: #f59e0b; }
     .status-syncing { background: var(--blue-bg); color: var(--blue); border-color: #3b82f6; }
     .status-online { background: var(--green-bg); color: var(--green); border-color: #22c55e; }
-
     .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
-    /* BUTTONS */
     .btn {
       font-family: var(--mono);
       font-size: 12px;
@@ -103,7 +99,6 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: all 0.1s;
     }
     .btn:hover { background: var(--surface-alt); }
     .btn-primary { background: var(--text); color: #fff; }
@@ -117,9 +112,7 @@
       background: var(--red) !important;
       color: #fff !important;
       border-color: var(--red) !important;
-      animation: pulseConfirm 0.6s infinite alternate;
     }
-    @keyframes pulseConfirm { from { opacity: 1; } to { opacity: 0.78; } }
     .btn-success { color: var(--green); border-color: #86efac; background: var(--green-bg); }
     .btn-blue { color: var(--blue); border-color: #93c5fd; background: var(--blue-bg); }
 
@@ -132,7 +125,6 @@
       opacity: 0.75;
     }
 
-    /* NAVIGATION BAR */
     .navbar {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
@@ -183,10 +175,8 @@
       color: var(--text);
     }
 
-    /* MAIN CONTAINER */
     .container { max-width: 1440px; margin: 18px auto; padding: 0 24px; }
 
-    /* AGENT PANEL */
     .agent-box {
       background: var(--surface);
       border: 1px solid var(--border-strong);
@@ -220,7 +210,6 @@
     .agent-warn { background: var(--amber-bg); color: var(--amber); border-color: #fcd34d; }
     .agent-ok { background: var(--green-bg); color: var(--green); border-color: #86efac; }
 
-    /* ALERT BANNER */
     .banner {
       padding: 10px 14px;
       border: 1px solid var(--border-strong);
@@ -236,7 +225,6 @@
     .banner.success { background: var(--green-bg); color: var(--green); border-color: var(--green); }
     .hidden { display: none !important; }
 
-    /* KPI CARDS */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -260,7 +248,6 @@
     .kpi-value { font-family: var(--mono); font-size: 20px; font-weight: 700; margin-bottom: 4px; }
     .kpi-sub { font-size: 11px; color: var(--text-muted); }
 
-    /* BANK CARDS GRID */
     .bank-cards-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -277,7 +264,6 @@
       gap: 8px;
     }
 
-    /* SECTION HEADER & TOOLBAR */
     .section-head {
       display: flex;
       justify-content: space-between;
@@ -307,7 +293,6 @@
     }
     select:focus, input:focus, textarea:focus { border-color: var(--border-strong); }
 
-    /* DATA TABLE */
     .table-wrap { background: var(--surface); border: 1px solid var(--border); overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; text-align: left; }
     th {
@@ -352,7 +337,6 @@
     .empty-state { padding: 44px 20px; text-align: center; color: var(--text-muted); }
     .empty-code { font-family: var(--mono); font-size: 12px; margin-bottom: 6px; color: var(--text); }
 
-    /* MODAL */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -444,7 +428,6 @@
 </head>
 <body>
 
-  <!-- TOP BAR -->
   <header class="topbar">
     <div class="brand">
       <span class="brand-square"></span>
@@ -465,7 +448,6 @@
     </div>
   </header>
 
-  <!-- NAVIGATION -->
   <nav class="navbar">
     <div class="tabs">
       <button class="tab active" id="tab-siparisler" onclick="switchTab('siparisler')">[1] Sipariş Havuzu <span id="openOrderBadge" class="tab-badge">0</span></button>
@@ -482,14 +464,12 @@
     </div>
   </nav>
 
-  <!-- MAIN -->
   <main class="container">
     <div id="alertBanner" class="banner hidden">
       <span id="alertText"></span>
       <button class="btn btn-sm" onclick="hideBanner()">✕</button>
     </div>
 
-    <!-- AKILLI UYARI AJANI PANELİ -->
     <section class="agent-box" id="agentPanel">
       <div class="agent-head">
         <span>⚡ AKILLI DENETİM &amp; FİNANS UYARI AJANI — <span id="agentCompanyName" style="color:var(--accent);">MS MEKANİK SANATLAR</span></span>
@@ -498,7 +478,6 @@
       <div class="agent-list" id="agentList"></div>
     </section>
 
-    <!-- KPI CARDS -->
     <section class="kpi-grid">
       <div class="kpi-card">
         <div class="kpi-header"><span>BANKA &amp; KASA MEVCUDU</span><span style="color:var(--blue);">◈ HAZIR NAKİT</span></div>
@@ -722,7 +701,7 @@
       </div>
     </section>
 
-    <!-- VIEW 6: BANKA & KASA YÖNETİMİ -->
+    <!-- VIEW 6: BANKA & KASA -->
     <section id="view-bankalar" class="hidden">
       <div class="section-head">
         <div>
@@ -737,9 +716,7 @@
           <button class="btn btn-primary" onclick="openBankaModal()">+ Yeni Banka / Kasa Ekle <kbd>B</kbd></button>
         </div>
       </div>
-
       <div class="bank-cards-grid" id="bankCardsGrid"></div>
-
       <div class="table-wrap">
         <table>
           <thead>
@@ -760,28 +737,27 @@
     </section>
   </main>
 
-  <!-- FOOTER -->
   <footer class="footer-bar">
     <span id="footerSyncInfo">MS MEKANİK · KORMETRA METAL — Çoklu Şirket Ön Muhasebe &amp; Banka Sistemi</span>
-    <span>[1] Sipariş [2] Teslim [3] Finans [4] Cari [5] Ekstre [6] Banka · [S] Sipariş [T] Teslim [N] Hareket [B] Banka</span>
+    <span>[1] Sipariş [2] Teslim [3] Finans [4] Cari [5] Ekstre [6] Banka</span>
   </footer>
 
-  <!-- MODAL: ŞİRKET YÖNETİMİ -->
+  <!-- MODALS -->
   <div id="modalCompany" class="modal-backdrop hidden">
     <div class="modal">
       <div class="modal-head">
-        <span class="modal-title">ŞİRKET / FİRMA YÖNETİMİ (ÇOKLU İŞLETME)</span>
+        <span class="modal-title">ŞİRKET / FİRMA YÖNETİMİ</span>
         <button class="btn btn-sm" onclick="closeModal('modalCompany')">ESC</button>
       </div>
       <div id="companyListBox" style="margin-bottom:16px;border:1px solid var(--border);"></div>
       <div class="form-grid" style="border-top:1px solid var(--border);padding-top:12px;">
         <div class="field">
-          <label>Yeni Şirket Kısa Kodu</label>
-          <input type="text" id="newCompCode" placeholder="Örn: KRM-03" />
+          <label>Yeni Şirket Kodu</label>
+          <input type="text" id="newCompCode" placeholder="KRM-03" />
         </div>
         <div class="field">
-          <label>Yeni Şirket Tam Unvanı *</label>
-          <input type="text" id="newCompName" placeholder="Örn: Yeni İmalat Ltd. Şti." />
+          <label>Yeni Şirket Unvanı *</label>
+          <input type="text" id="newCompName" placeholder="Yeni İmalat Ltd. Şti." />
         </div>
       </div>
       <div class="modal-foot">
@@ -791,16 +767,12 @@
     </div>
   </div>
 
-  <!-- MODAL: VERITABANI -->
   <div id="modalDb" class="modal-backdrop hidden">
     <div class="modal">
       <div class="modal-head">
-        <span class="modal-title">VERİTABANI AYARLARI (SUPABASE POSTGRESQL)</span>
+        <span class="modal-title">VERİTABANI AYARLARI (SUPABASE)</span>
         <button class="btn btn-sm" onclick="closeModal('modalDb')">ESC</button>
       </div>
-      <p style="margin-bottom:12px;color:var(--text-muted);font-size:12px;">
-        Supabase panelinizdeki <strong>Project Settings → API Keys (Legacy anon public)</strong> anahtarını girin. Tüm şirket ve banka verileri bulutta saklanır.
-      </p>
       <div class="form-grid">
         <div class="field form-full">
           <label>PROJECT URL *</label>
@@ -821,7 +793,6 @@
     </div>
   </div>
 
-  <!-- MODAL: BANKA / KASA HESABI -->
   <div id="modalBanka" class="modal-backdrop hidden">
     <div class="modal">
       <div class="modal-head">
@@ -831,38 +802,37 @@
       <input type="hidden" id="bkEditId" value="" />
       <div class="form-grid">
         <div class="field form-full">
-          <label>Banka / Kasa Adı * (Örn: Garanti TL, Yapı Kredi, Merkez Kasa)</label>
-          <input type="text" id="bkAd" placeholder="Garanti BBVA — Ticari TL Hesabı" />
+          <label>Banka / Kasa Adı *</label>
+          <input type="text" id="bkAd" placeholder="Garanti BBVA — Ticari TL" />
         </div>
         <div class="field">
           <label>Şube / IBAN</label>
-          <input type="text" id="bkIban" placeholder="TR12 0006 2000..." />
+          <input type="text" id="bkIban" placeholder="TR12..." />
         </div>
         <div class="field">
           <label>Para Birimi *</label>
           <select id="bkDoviz">
-            <option value="TRY">TRY (Türk Lirası)</option>
-            <option value="EUR">EUR (Euro)</option>
-            <option value="USD">USD (Amerikan Doları)</option>
+            <option value="TRY">TRY</option>
+            <option value="EUR">EUR</option>
+            <option value="USD">USD</option>
           </select>
         </div>
         <div class="field form-full">
-          <label>Açılış / Devir Bakiyesi</label>
+          <label>Açılış Bakiyesi</label>
           <input type="number" id="bkBakiye" step="0.01" value="0" />
         </div>
       </div>
       <div class="modal-foot">
         <button class="btn" onclick="closeModal('modalBanka')">İptal</button>
-        <button class="btn btn-primary" id="btnSaveBanka" onclick="saveBanka()">Hesabı Kaydet</button>
+        <button class="btn btn-primary" onclick="saveBanka()">Hesabı Kaydet</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: BANKA HAREKETİ / VİRMAN -->
   <div id="modalBankaHareket" class="modal-backdrop hidden">
     <div class="modal">
       <div class="modal-head">
-        <span class="modal-title">BANKA GİRİŞ / ÇIKIŞ / VİRMAN İŞLEMİ</span>
+        <span class="modal-title">BANKA GİRİŞ / ÇIKIŞ / VİRMAN</span>
         <button class="btn btn-sm" onclick="closeModal('modalBankaHareket')">ESC</button>
       </div>
       <div class="form-grid">
@@ -874,8 +844,8 @@
           <label>İşlem Türü *</label>
           <select id="bhTur" onchange="toggleVirmanField()">
             <option value="Giriş">Para Girişi (+)</option>
-            <option value="Çıkış">Para Çıkışı / Masraf (-)</option>
-            <option value="Virman">Hesaplar Arası Virman (Transfer)</option>
+            <option value="Çıkış">Para Çıkışı (-)</option>
+            <option value="Virman">Virman (Hesaplar Arası)</option>
           </select>
         </div>
         <div class="field form-full">
@@ -892,17 +862,16 @@
         </div>
         <div class="field">
           <label>Açıklama *</label>
-          <input type="text" id="bhAciklama" placeholder="Örn: Ortak cari, EFT masrafı, kasaya çekim" />
+          <input type="text" id="bhAciklama" placeholder="Açıklama" />
         </div>
       </div>
       <div class="modal-foot">
         <button class="btn" onclick="closeModal('modalBankaHareket')">İptal</button>
-        <button class="btn btn-primary" onclick="saveBankaHareket()">İşlemi Kaydet</button>
+        <button class="btn btn-primary" onclick="saveBankaHareket()">Kaydet</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: SİPARİŞ -->
   <div id="modalSiparis" class="modal-backdrop hidden">
     <div class="modal">
       <div class="modal-head">
@@ -915,7 +884,7 @@
           <label>Sipariş Yönü *</label>
           <select id="spYon">
             <option value="Satış">Satış Siparişi (Müşteriden Alınan)</option>
-            <option value="Alış">Alış Siparişi (Tedarikçi / Fasona Verilen)</option>
+            <option value="Alış">Alış Siparişi (Tedarikçi / Fason)</option>
           </select>
         </div>
         <div class="field">
@@ -924,19 +893,19 @@
         </div>
         <div class="field">
           <label>Sipariş No *</label>
-          <input type="text" id="spNo" placeholder="MS-2026-0199" />
+          <input type="text" id="spNo" placeholder="CESP20261005" />
         </div>
         <div class="field">
           <label>Teknik Resim No</label>
-          <input type="text" id="spTeknikResim" placeholder="R94303843" />
+          <input type="text" id="spTeknikResim" placeholder="281278" />
         </div>
         <div class="field form-full">
           <label>Firma (Cari Seçin) *</label>
           <select id="spCari"></select>
         </div>
         <div class="field form-full">
-          <label>Ürün / Malzeme / İşlem Adı *</label>
-          <input type="text" id="spUrunAdi" placeholder="Örn: ARALAYICI, SB4-M2-L5.0" />
+          <label>Ürün / İşlem Adı *</label>
+          <input type="text" id="spUrunAdi" placeholder="ARALAYICI, SB4-M2-L5.0" />
         </div>
         <div class="field">
           <label>Sipariş Adedi *</label>
@@ -952,7 +921,7 @@
           </select>
         </div>
         <div class="field">
-          <label>Anlaşılan Birim Fiyat (KDV Hariç TL) *</label>
+          <label>Birim Fiyat (KDV Hariç TL) *</label>
           <input type="number" id="spFiyat" step="0.0001" placeholder="0.0000" />
         </div>
         <div class="field">
@@ -965,22 +934,21 @@
           </select>
         </div>
         <div class="field form-full">
-          <label>Not / Özel Anlaşma</label>
-          <input type="text" id="spAciklama" placeholder="Malzeme dahil / hariç, termin tarihi vb." />
+          <label>Not</label>
+          <input type="text" id="spAciklama" />
         </div>
       </div>
       <div class="modal-foot">
         <button class="btn" onclick="closeModal('modalSiparis')">İptal</button>
-        <button class="btn btn-primary" id="btnSaveSiparis" onclick="saveSiparis()">Siparişi Kaydet</button>
+        <button class="btn btn-primary" onclick="saveSiparis()">Siparişi Kaydet</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: ÇOK SATIRLI TESLİM FİŞİ -->
   <div id="modalTeslim" class="modal-backdrop hidden">
     <div class="modal modal-lg">
       <div class="modal-head">
-        <span class="modal-title" id="modalTeslimTitle">TESLİM FİŞİ GİRİŞİ (PRODOBİT ISLAK İMZALI BELGE)</span>
+        <span class="modal-title" id="modalTeslimTitle">TESLİM FİŞİ GİRİŞİ</span>
         <button class="btn btn-sm" onclick="closeModal('modalTeslim')">ESC</button>
       </div>
       <input type="hidden" id="tfEditId" value="" />
@@ -988,16 +956,16 @@
         <div class="field">
           <label>Fiş Yönü *</label>
           <select id="tfYon">
-            <option value="Satış">Müşteriye Giden (Satış Teslim Fişi)</option>
-            <option value="Alış">Tedarikçiden Gelen (Alış / Fason Girişi)</option>
+            <option value="Satış">Müşteriye Giden (Satış)</option>
+            <option value="Alış">Tedarikçiden Gelen (Alış)</option>
           </select>
         </div>
         <div class="field">
-          <label>Fiş No * (Örn: 313, 314)</label>
+          <label>Fiş No *</label>
           <input type="text" id="tfFisNo" placeholder="314" />
         </div>
         <div class="field">
-          <label>Düzenleme Tarihi *</label>
+          <label>Tarih *</label>
           <input type="date" id="tfTarih" />
         </div>
         <div class="field form-full">
@@ -1005,21 +973,20 @@
           <select id="tfCari" onchange="onTeslimCariChange()"></select>
         </div>
       </div>
-
       <div class="kalem-editor">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <strong class="mono" style="font-size:12px;">ÜRÜN SATIRLARI (Sipariş No veya Teknik Resim yazınca fiyat otomatik gelir)</strong>
+          <strong class="mono" style="font-size:12px;">ÜRÜN SATIRLARI</strong>
           <button type="button" class="btn btn-sm btn-primary" onclick="addKalemRow()">+ Satır Ekle</button>
         </div>
         <table>
           <thead>
             <tr>
               <th style="width:15%;">Sipariş No</th>
-              <th style="width:12%;">Ürün Lot No</th>
-              <th style="width:13%;">Teknik Resim No</th>
+              <th style="width:12%;">Lot No</th>
+              <th style="width:13%;">Teknik Resim</th>
               <th style="width:24%;">Ürün Adı *</th>
-              <th style="width:11%;">Gönderilen Adet *</th>
-              <th style="width:12%;">Birim Fiyat (TL)</th>
+              <th style="width:11%;">Adet *</th>
+              <th style="width:12%;">Birim Fiyat</th>
               <th style="width:9%;">KDV %</th>
               <th style="width:4%;">Sil</th>
             </tr>
@@ -1030,116 +997,71 @@
           Fiş KDV Hariç Toplam: <strong id="tfModalToplam">0,00 TRY</strong>
         </div>
       </div>
-
       <div class="form-3" style="margin-top:12px;">
-        <div class="field">
-          <label>Teslim Eden</label>
-          <input type="text" id="tfTeslimEden" placeholder="Büşra Yıldırım" />
-        </div>
-        <div class="field">
-          <label>Teslim Alan</label>
-          <input type="text" id="tfTeslimAlan" placeholder="Murat Aktaş" />
-        </div>
-        <div class="field">
-          <label>Açıklama / Not</label>
-          <input type="text" id="tfAciklama" placeholder="Islak imzalı nüsha arşivlendi" />
-        </div>
+        <div class="field"><label>Teslim Eden</label><input type="text" id="tfTeslimEden" /></div>
+        <div class="field"><label>Teslim Alan</label><input type="text" id="tfTeslimAlan" /></div>
+        <div class="field"><label>Not</label><input type="text" id="tfAciklama" /></div>
       </div>
-
       <div class="modal-foot">
         <button class="btn" onclick="closeModal('modalTeslim')">İptal</button>
-        <button class="btn btn-accent" id="btnSaveTeslim" onclick="saveTeslimFisi()">Teslim Fişini Kaydet</button>
+        <button class="btn btn-accent" onclick="saveTeslimFisi()">Teslim Fişini Kaydet</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: LUCA FATURA HAZIRLIK -->
   <div id="modalLuca" class="modal-backdrop hidden">
     <div class="modal modal-lg">
       <div class="modal-head">
-        <span class="modal-title">LUCA E-FATURA EDİTÖRÜ HAZIRLIK &amp; MUHASEBELEŞTİRME</span>
+        <span class="modal-title">LUCA E-FATURA EDİTÖRÜ HAZIRLIK</span>
         <button class="btn btn-sm" onclick="closeModal('modalLuca')">ESC</button>
       </div>
       <div class="luca-box" id="lucaPreviewText"></div>
       <div style="margin-top:8px;display:flex;justify-content:flex-end;">
-        <button class="btn btn-sm btn-blue" onclick="copyLucaText()">📋 Luca Metnini Panoya Kopyala</button>
+        <button class="btn btn-sm btn-blue" onclick="copyLucaText()">📋 Luca Metnini Kopyala</button>
       </div>
       <input type="hidden" id="lucaTeslimId" />
       <div class="form-3" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
-        <div class="field">
-          <label>Luca Fatura No *</label>
-          <input type="text" id="lucaFaturaNo" placeholder="GIB2026000000145" />
-        </div>
-        <div class="field">
-          <label>İrsaliye No (Varsa)</label>
-          <input type="text" id="lucaIrsaliyeNo" placeholder="IRS2026000000145" />
-        </div>
-        <div class="field">
-          <label>Fatura Tarihi *</label>
-          <input type="date" id="lucaFaturaTarih" />
-        </div>
+        <div class="field"><label>Luca Fatura No *</label><input type="text" id="lucaFaturaNo" placeholder="GIB2026..." /></div>
+        <div class="field"><label>İrsaliye No</label><input type="text" id="lucaIrsaliyeNo" placeholder="IRS2026..." /></div>
+        <div class="field"><label>Fatura Tarihi *</label><input type="date" id="lucaFaturaTarih" /></div>
       </div>
       <div class="modal-foot">
         <button class="btn" onclick="closeModal('modalLuca')">Kapat</button>
-        <button class="btn btn-primary" onclick="confirmLucaInvoice()">Faturayı Onayla &amp; Ön Muhasebeye İşle</button>
+        <button class="btn btn-primary" onclick="confirmLucaInvoice()">Faturayı Onayla &amp; Muhasebeye İşle</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: YENİ FİNANS HAREKETİ -->
   <div id="modalHareket" class="modal-backdrop hidden">
     <div class="modal">
       <div class="modal-head">
-        <span class="modal-title">YENİ FİNANS / FATURA / TAHSİLAT HAREKETİ</span>
+        <span class="modal-title">YENİ FİNANS HAREKETİ</span>
         <button class="btn btn-sm" onclick="closeModal('modalHareket')">ESC</button>
       </div>
       <div class="form-grid">
-        <div class="field">
-          <label>Tarih *</label>
-          <input type="date" id="hrTarih" />
-        </div>
-        <div class="field">
-          <label>Fatura / Dekont No</label>
-          <input type="text" id="hrEvrakNo" placeholder="FTR20260001" />
-        </div>
-        <div class="field form-full">
-          <label>Cari Hesap *</label>
-          <select id="hrCari"></select>
-        </div>
+        <div class="field"><label>Tarih *</label><input type="date" id="hrTarih" /></div>
+        <div class="field"><label>Evrak No</label><input type="text" id="hrEvrakNo" /></div>
+        <div class="field form-full"><label>Cari Hesap *</label><select id="hrCari"></select></div>
         <div class="field">
           <label>İşlem Cinsi *</label>
           <select id="hrTip" onchange="toggleHareketBankaField()">
-            <option value="Satış Faturası">Satış Faturası (Müşteriye Kesilen)</option>
-            <option value="Alış Faturası">Alış Faturası (Tedarikçiden Gelen)</option>
-            <option value="Tahsilat">Tahsilat (Müşteriden Gelen Ödeme)</option>
-            <option value="Ödeme">Ödeme (Tedarikçiye Yapılan Ödeme)</option>
+            <option value="Satış Faturası">Satış Faturası</option>
+            <option value="Alış Faturası">Alış Faturası</option>
+            <option value="Tahsilat">Tahsilat (Gelen Ödeme)</option>
+            <option value="Ödeme">Ödeme (Yapılan Ödeme)</option>
           </select>
         </div>
-        <div class="field">
-          <label>Vade Tarihi</label>
-          <input type="date" id="hrVade" />
-        </div>
+        <div class="field"><label>Vade Tarihi</label><input type="date" id="hrVade" /></div>
         <div class="field form-full hidden" id="hrBankaBox">
-          <label>İlgili Banka / Kasa Hesabı (Bakiyeye Otomatik İşlenir)</label>
+          <label>İlgili Banka / Kasa Hesabı</label>
           <select id="hrBanka"></select>
         </div>
+        <div class="field"><label>Matrah / Tutar *</label><input type="number" id="hrMatrah" step="0.01" /></div>
         <div class="field">
-          <label>Matrah / Tutar (KDV'siz TL) *</label>
-          <input type="number" id="hrMatrah" step="0.01" placeholder="0.00" />
+          <label>KDV %</label>
+          <select id="hrKdv"><option value="20">%20</option><option value="10">%10</option><option value="1">%1</option><option value="0">%0</option></select>
         </div>
-        <div class="field">
-          <label>KDV % (Tahsilat/Ödemede 0)</label>
-          <select id="hrKdv">
-            <option value="20">%20</option>
-            <option value="10">%10</option>
-            <option value="1">%1</option>
-            <option value="0">%0</option>
-          </select>
-        </div>
-        <div class="field form-full">
-          <label>Açıklama</label>
-          <input type="text" id="hrAciklama" placeholder="Banka havalesi, çek vadesi veya fatura açıklaması" />
-        </div>
+        <div class="field form-full"><label>Açıklama</label><input type="text" id="hrAciklama" /></div>
       </div>
       <div class="modal-foot">
         <button class="btn" onclick="closeModal('modalHareket')">İptal</button>
@@ -1148,7 +1070,6 @@
     </div>
   </div>
 
-  <!-- MODAL: CARİ KART -->
   <div id="modalCari" class="modal-backdrop hidden">
     <div class="modal">
       <div class="modal-head">
@@ -1161,33 +1082,18 @@
           <label>Bağlı Olduğu Şirket *</label>
           <select id="crSirket"></select>
         </div>
-        <div class="field">
-          <label>Cari Kodu</label>
-          <input type="text" id="crKod" placeholder="C-001" />
-        </div>
+        <div class="field"><label>Cari Kodu</label><input type="text" id="crKod" /></div>
         <div class="field">
           <label>Cari Tipi *</label>
-          <select id="crTip">
-            <option value="Müşteri">Müşteri</option>
-            <option value="Tedarikçi">Tedarikçi</option>
-          </select>
+          <select id="crTip"><option value="Müşteri">Müşteri</option><option value="Tedarikçi">Tedarikçi</option></select>
         </div>
-        <div class="field form-full">
-          <label>Firma / Müşteri Unvanı *</label>
-          <input type="text" id="crAd" placeholder="Örn: CEREN OTOMAT" />
-        </div>
-        <div class="field">
-          <label>Devir Bakiyesi (TL)</label>
-          <input type="number" id="crBakiye" step="0.01" value="0" />
-        </div>
-        <div class="field">
-          <label>Varsayılan Vade (Gün)</label>
-          <input type="number" id="crVade" value="30" />
-        </div>
+        <div class="field form-full"><label>Firma Unvanı *</label><input type="text" id="crAd" /></div>
+        <div class="field"><label>Devir Bakiyesi (TL)</label><input type="number" id="crBakiye" step="0.01" value="0" /></div>
+        <div class="field"><label>Vade (Gün)</label><input type="number" id="crVade" value="30" /></div>
       </div>
       <div class="modal-foot">
         <button class="btn" onclick="closeModal('modalCari')">İptal</button>
-        <button class="btn btn-primary" id="btnSaveCari" onclick="saveCari()">Cari Kartı Kaydet</button>
+        <button class="btn btn-primary" onclick="saveCari()">Cari Kartı Kaydet</button>
       </div>
     </div>
   </div>
@@ -1224,9 +1130,8 @@
   const todayStr = () => new Date().toISOString().split('T')[0];
   const fmtMoney = (n, curr = 'TRY') => Number(n || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + curr;
   const fmtUnitPrice = (n) => Number(n || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 4 }) + ' TL';
-  const genId = (prefix) => prefix + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+  const genId = (prefix) => prefix + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
 
-  // ŞİRKET EŞLEŞME KONTROLÜ (Eski kayıtların boş/farklı sirket_id'lerini yakalar)
   const validCompanyIds = () => new Set(companies.map(c => c.id));
   const normalizeCompanyId = (rawId) => (rawId && validCompanyIds().has(rawId)) ? rawId : 'ms_mekanik';
   const belongsToActive = (item) => normalizeCompanyId(item.sirket_id) === activeCompanyId;
@@ -1243,39 +1148,27 @@
   function renderCompanySelector() {
     const sel = document.getElementById('activeCompanySelect');
     sel.innerHTML = companies.map(c => `<option value="${c.id}" ${c.id === activeCompanyId ? 'selected' : ''}>${c.ad.toUpperCase()}</option>`).join('');
-    const comp = getActiveCompanyObj();
-    document.getElementById('agentCompanyName').textContent = comp.ad.toUpperCase();
-    document.title = `${comp.ad} // ÖN MUHASEBE, BANKA & FİNANS AJANI`;
+    document.getElementById('agentCompanyName').textContent = getActiveCompanyObj().ad.toUpperCase();
   }
 
   function switchCompany(newId) {
     activeCompanyId = newId;
     localStorage.setItem('ms_active_company', activeCompanyId);
-    renderCompanySelector();
     renderAll();
-    showBanner(`Aktif çalışma şirketi: ${getActiveCompanyObj().ad}`, 'success');
+    showBanner(`Aktif şirket: ${getActiveCompanyObj().ad}`, 'success');
   }
 
   function openCompanyModal() {
-    renderCompanyListInModal();
-    openModal('modalCompany');
-  }
-
-  function renderCompanyListInModal() {
-    const box = document.getElementById('companyListBox');
-    box.innerHTML = companies.map(c => `
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:1px solid var(--border);background:${c.id === activeCompanyId ? 'var(--surface-alt)' : '#fff'};">
-        <div>
-          <span class="mono" style="font-size:11px;color:var(--text-muted);">[${c.kod}]</span>
-          <strong style="margin-left:6px;">${c.ad}</strong>
-          ${c.id === activeCompanyId ? '<span class="pill pill-invoiced" style="margin-left:8px;">Aktif</span>' : ''}
-        </div>
+    document.getElementById('companyListBox').innerHTML = companies.map(c => `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:1px solid var(--border);">
+        <div><span class="mono">[${c.kod}]</span> <strong>${c.ad}</strong></div>
         <div class="action-group">
-          <button class="btn btn-sm" onclick="renameCompany('${c.id}')">Adını Düzenle</button>
+          <button class="btn btn-sm" onclick="renameCompany('${c.id}')">Düzenle</button>
           ${c.id !== activeCompanyId ? `<button class="btn btn-sm btn-primary" onclick="switchCompany('${c.id}'); closeModal('modalCompany');">Seç</button>` : ''}
         </div>
       </div>
     `).join('');
+    openModal('modalCompany');
   }
 
   function addCompany() {
@@ -1288,19 +1181,18 @@
     document.getElementById('newCompName').value = '';
     document.getElementById('newCompCode').value = '';
     switchCompany(id);
-    renderCompanyListInModal();
+    openCompanyModal();
   }
 
   function renameCompany(id) {
     const comp = companies.find(c => c.id === id);
     if (!comp) return;
-    const yeniAd = prompt('Şirket yeni unvanını girin:', comp.ad);
+    const yeniAd = prompt('Şirket unvanı:', comp.ad);
     if (!yeniAd || !yeniAd.trim()) return;
     comp.ad = yeniAd.trim();
     localStorage.setItem('ms_companies', JSON.stringify(companies));
-    renderCompanySelector();
-    renderCompanyListInModal();
     renderAll();
+    openCompanyModal();
   }
 
   function getPendingQueueCount() {
@@ -1371,27 +1263,15 @@
       pendingDeleteKey = key;
       renderAll();
       clearTimeout(pendingDeleteTimer);
-      pendingDeleteTimer = setTimeout(() => {
-        pendingDeleteKey = null;
-        renderAll();
-      }, 4000);
+      pendingDeleteTimer = setTimeout(() => { pendingDeleteKey = null; renderAll(); }, 4000);
     }
   }
 
-  // OTOMATİK BULUT SENKRONİZASYONU
   async function runAutoSync(silent = true) {
     const url = (localStorage.getItem('ms_sb_url') || document.getElementById('dbUrlInput').value || '').trim();
     const key = (localStorage.getItem('ms_sb_key') || document.getElementById('dbKeyInput').value || '').trim();
-    if (!url || !key) {
-      isCloudConnected = false;
-      updateConnectionUI('offline');
-      return;
-    }
-    if (!navigator.onLine) {
-      isCloudConnected = false;
-      updateConnectionUI('offline');
-      return;
-    }
+    if (!url || !key) { isCloudConnected = false; updateConnectionUI('offline'); return; }
+    if (!navigator.onLine) { isCloudConnected = false; updateConnectionUI('offline'); return; }
     if (isSyncing) return;
     isSyncing = true;
     const hadPending = getPendingQueueCount() > 0;
@@ -1428,7 +1308,11 @@
           const items = list.filter(x => syncQueue[qKey].includes(x.id));
           if (items.length) {
             const { error } = await sbClient.from(table).upsert(items);
-            if (!error) syncQueue[qKey] = [];
+            if (!error) {
+              syncQueue[qKey] = [];
+            } else {
+              console.warn(table + ' yazma uyarısı:', error.message);
+            }
           } else {
             syncQueue[qKey] = [];
           }
@@ -1445,14 +1329,25 @@
       ]);
 
       if (resC.error) throw resC.error;
-      if (resH.error) throw resH.error;
 
-      state.cariler = (resC.data || []).map(c => ({ ...c, sirket_id: normalizeCompanyId(c.sirket_id) }));
-      if (!resS.error) state.siparisler = (resS.data || []).map(s => ({ ...s, sirket_id: normalizeCompanyId(s.sirket_id) }));
-      if (!resT.error) state.teslimler = (resT.data || []).map(t => ({ ...t, sirket_id: normalizeCompanyId(t.sirket_id) }));
-      state.hareketler = (resH.data || []).map(h => ({ ...h, sirket_id: normalizeCompanyId(h.sirket_id) }));
-      if (!resB.error) state.bankalar = (resB.data || []).map(b => ({ ...b, sirket_id: normalizeCompanyId(b.sirket_id) }));
-      if (!resBH.error) state.bankaHareketleri = (resBH.data || []).map(bh => ({ ...bh, sirket_id: normalizeCompanyId(bh.sirket_id) }));
+      // Buluttan gelenleri al, ancak kuyrukta bekleyen yerel kayıtları ezme
+      const mergeWithPending = (cloudArr, localArr, pendingIds) => {
+        const map = new Map();
+        (cloudArr || []).forEach(item => map.set(item.id, { ...item, sirket_id: normalizeCompanyId(item.sirket_id) }));
+        (localArr || []).forEach(item => {
+          if (pendingIds.includes(item.id) || !map.has(item.id)) {
+            map.set(item.id, { ...item, sirket_id: normalizeCompanyId(item.sirket_id) });
+          }
+        });
+        return Array.from(map.values());
+      };
+
+      state.cariler = mergeWithPending(resC.data, state.cariler, syncQueue.upsertCariler || []);
+      if (!resS.error) state.siparisler = mergeWithPending(resS.data, state.siparisler, syncQueue.upsertSiparisler || []);
+      if (!resT.error) state.teslimler = mergeWithPending(resT.data, state.teslimler, syncQueue.upsertTeslimler || []);
+      if (!resH.error) state.hareketler = mergeWithPending(resH.data, state.hareketler, syncQueue.upsertHareketler || []);
+      if (!resB.error) state.bankalar = mergeWithPending(resB.data, state.bankalar, syncQueue.upsertBankalar || []);
+      if (!resBH.error) state.bankaHareketleri = mergeWithPending(resBH.data, state.bankaHareketleri, syncQueue.upsertBankaHareketleri || []);
 
       recalculateOrderDeliveredCounts();
       saveLocal();
@@ -1466,7 +1361,7 @@
       document.getElementById('footerSyncInfo').textContent = `MS MEKANİK · KORMETRA METAL — Son Bulut Eşitleme: ${nowTime}`;
 
       if (!silent || hadPending || wasOffline) {
-        showBanner(hadPending ? 'İnternet algılandı: Offline veriler bulutla otomatik eşitlendi.' : 'Supabase bulut veritabanı ile eşitlendi.', 'success');
+        showBanner('Supabase bulut veritabanı ile eşitlendi.', 'success');
       }
       renderAll();
     } catch (err) {
@@ -1502,10 +1397,8 @@
       const spComp = normalizeCompanyId(sp.sirket_id);
       let delivered = 0;
       state.teslimler.forEach(tf => {
-        if (normalizeCompanyId(tf.sirket_id) !== spComp) return;
-        if (tf.yon !== sp.yon) return;
-        const kalemler = Array.isArray(tf.kalemler) ? tf.kalemler : [];
-        kalemler.forEach(k => {
+        if (normalizeCompanyId(tf.sirket_id) !== spComp || tf.yon !== sp.yon) return;
+        (Array.isArray(tf.kalemler) ? tf.kalemler : []).forEach(k => {
           const matchSip = k.siparis_no && sp.siparis_no && k.siparis_no.trim().toLowerCase() === sp.siparis_no.trim().toLowerCase();
           const matchTr = !k.siparis_no && k.teknik_resim_no && sp.teknik_resim_no && k.teknik_resim_no.trim().toLowerCase() === sp.teknik_resim_no.trim().toLowerCase() && tf.cari_id === sp.cari_id;
           if (matchSip || matchTr) delivered += Number(k.adet) || 0;
@@ -1522,16 +1415,10 @@
     return (Number(banka.acilis_bakiye) || 0) + netChange;
   }
 
-  // AKILLI DENETİM & FİNANS UYARI AJANI
   function renderAgent() {
     const alerts = [];
     const now = new Date();
-    const myTeslimler = getActiveTeslimler();
-    const mySiparisler = getActiveSiparisler();
-    const myHareketler = getActiveHareketler();
-    const myBankalar = getActiveBankalar();
-
-    myTeslimler.filter(t => t.durum === 'Fatura Bekliyor').forEach(t => {
+    getActiveTeslimler().filter(t => t.durum === 'Fatura Bekliyor').forEach(t => {
       const diffDays = Math.floor((now - new Date(t.tarih)) / (1000 * 60 * 60 * 24));
       if (diffDays >= 5) {
         alerts.push({
@@ -1541,8 +1428,7 @@
           actionFn: `openLucaModal('${t.id}')`
         });
       }
-      const kalemler = Array.isArray(t.kalemler) ? t.kalemler : [];
-      const zeroPriceItems = kalemler.filter(k => (Number(k.birim_fiyat) || 0) <= 0);
+      const zeroPriceItems = (Array.isArray(t.kalemler) ? t.kalemler : []).filter(k => (Number(k.birim_fiyat) || 0) <= 0);
       if (zeroPriceItems.length > 0) {
         alerts.push({
           level: 'crit',
@@ -1553,34 +1439,21 @@
       }
     });
 
-    mySiparisler.forEach(sp => {
-      const kalan = (Number(sp.siparis_adet) || 0) - (Number(sp.teslim_edilen_adet) || 0);
-      if (kalan < 0) {
-        alerts.push({
-          level: 'warn',
-          text: `[FAZLA SEVKİYAT] ${sp.siparis_no} (${sp.cari_ad} - ${sp.urun_adi}) siparişinden ${Math.abs(kalan)} ${sp.birim} fazla teslim edilmiş.`,
-          actionLabel: 'Siparişe Git',
-          actionFn: `switchTab('siparisler')`
-        });
-      }
-    });
-
-    myBankalar.forEach(b => {
+    getActiveBankalar().forEach(b => {
       const bal = getBankBalance(b);
       if (bal < 0) {
         alerts.push({
           level: 'crit',
-          text: `[NEGATİF BANKA BAKİYESİ] ${b.banka_adi} hesabı eksi bakiyeye düştü: ${fmtMoney(bal, b.doviz)}`,
+          text: `[NEGATİF BANKA BAKİYESİ] ${b.banka_adi} hesabı eksi bakiyede: ${fmtMoney(bal, b.doviz)}`,
           actionLabel: 'Bankalara Git',
           actionFn: `switchTab('bankalar')`
         });
       }
     });
 
-    myHareketler.forEach(h => {
+    getActiveHareketler().forEach(h => {
       if (!h.vade_tarihi) return;
-      const vDate = new Date(h.vade_tarihi);
-      const daysLeft = Math.ceil((vDate - now) / (1000 * 60 * 60 * 24));
+      const daysLeft = Math.ceil((new Date(h.vade_tarihi) - now) / (1000 * 60 * 60 * 24));
       if (daysLeft < 0) {
         alerts.push({
           level: 'crit',
@@ -1591,7 +1464,7 @@
       } else if (daysLeft <= 5) {
         alerts.push({
           level: 'warn',
-          text: `[YAKLAŞAN VADE] ${h.cari_ad} — ${h.tip} (${h.evrak_no}) vadesine ${daysLeft} gün kaldı (${h.vade_tarihi}). Tutar: ${fmtMoney(h.borc || h.alacak)}`,
+          text: `[YAKLAŞAN VADE] ${h.cari_ad} — ${h.tip} (${h.evrak_no}) vadesine ${daysLeft} gün kaldı (${h.vade_tarihi}).`,
           actionLabel: 'Ekstre Gör',
           actionFn: `goToEkstre('${h.cari_id}')`
         });
@@ -1602,9 +1475,9 @@
     const tagEl = document.getElementById('agentSummaryTag');
     if (!alerts.length) {
       tagEl.textContent = '0 Kritik Uyarı · Sistem Dengede';
-      listEl.innerHTML = `<div class="agent-item agent-ok"><span>✓ ${getActiveCompanyObj().ad}: Tüm teslim fişleri fiyatlandırılmış, banka bakiyeleri ve vadeler dengede.</span></div>`;
+      listEl.innerHTML = `<div class="agent-item agent-ok"><span>✓ ${getActiveCompanyObj().ad}: Tüm teslim fişleri, banka bakiyeleri ve vadeler dengede.</span></div>`;
     } else {
-      tagEl.textContent = `${alerts.length} Aktif Uyarı Tespit Edildi`;
+      tagEl.textContent = `${alerts.length} Aktif Uyarı`;
       listEl.innerHTML = alerts.slice(0, 6).map(a => `
         <div class="agent-item ${a.level === 'crit' ? 'agent-crit' : 'agent-warn'}">
           <span>${a.text}</span>
@@ -1614,7 +1487,6 @@
     }
   }
 
-  // NAVIGATION & MODALS
   function switchTab(name) {
     ['siparisler', 'uretim', 'jurnal', 'cariler', 'ekstre', 'bankalar'].forEach(t => {
       document.getElementById('view-' + t).classList.toggle('hidden', t !== name);
@@ -1631,53 +1503,40 @@
     const mySiparisler = getActiveSiparisler();
     const myBankalar = getActiveBankalar();
     const currentEkstre = document.getElementById('ekstreCariSelect').value;
-    const currentBankFilter = document.getElementById('filterBankaSelect').value;
 
     const opts = myCariler.map(c => `<option value="${c.id}">${c.ad} (${c.tip})</option>`).join('');
     const allCariOpts = state.cariler.map(c => `<option value="${c.id}">${c.ad} [${getCompanyNameById(c.sirket_id)}]</option>`).join('');
     const emptyOpt = `<option value="">-- Önce [4] Cari Kartlar'dan firma ekleyin --</option>`;
 
-    ['spCari', 'tfCari', 'hrCari'].forEach(id => {
-      document.getElementById(id).innerHTML = opts || emptyOpt;
-    });
+    ['spCari', 'tfCari', 'hrCari'].forEach(id => { document.getElementById(id).innerHTML = opts || emptyOpt; });
     document.getElementById('ekstreCariSelect').innerHTML = allCariOpts || emptyOpt;
-    if (currentEkstre && state.cariler.some(c => c.id === currentEkstre)) {
-      document.getElementById('ekstreCariSelect').value = currentEkstre;
-    }
+    if (currentEkstre && state.cariler.some(c => c.id === currentEkstre)) document.getElementById('ekstreCariSelect').value = currentEkstre;
 
     document.getElementById('crSirket').innerHTML = companies.map(c => `<option value="${c.id}">${c.ad}</option>`).join('');
 
     const bankOpts = myBankalar.map(b => `<option value="${b.id}">${b.banka_adi} (${b.doviz})</option>`).join('');
-    document.getElementById('hrBanka').innerHTML = `<option value="">-- Banka / Kasa Seçilmedi (Sadece Cariye İşle) --</option>` + bankOpts;
-    document.getElementById('bhBanka').innerHTML = bankOpts || `<option value="">-- Önce Banka / Kasa Ekleyin --</option>`;
-    document.getElementById('bhHedefBanka').innerHTML = bankOpts || `<option value="">-- Önce Banka / Kasa Ekleyin --</option>`;
+    document.getElementById('hrBanka').innerHTML = `<option value="">-- Banka Seçilmedi --</option>` + bankOpts;
+    document.getElementById('bhBanka').innerHTML = bankOpts || `<option value="">-- Önce Banka Ekleyin --</option>`;
+    document.getElementById('bhHedefBanka').innerHTML = bankOpts || `<option value="">-- Önce Banka Ekleyin --</option>`;
     document.getElementById('filterBankaSelect').innerHTML = `<option value="">Tüm Banka / Kasa Hesapları</option>` + bankOpts;
-    if (currentBankFilter && myBankalar.some(b => b.id === currentBankFilter)) {
-      document.getElementById('filterBankaSelect').value = currentBankFilter;
-    }
 
-    document.getElementById('siparisDatalist').innerHTML = mySiparisler
-      .map(s => `<option value="${s.siparis_no}">${s.cari_ad} | ${s.urun_adi} (${s.birim_fiyat} TL)</option>`).join('');
-    document.getElementById('teknikResimDatalist').innerHTML = mySiparisler
-      .filter(s => s.teknik_resim_no)
-      .map(s => `<option value="${s.teknik_resim_no}">${s.urun_adi} (${s.birim_fiyat} TL)</option>`).join('');
+    document.getElementById('siparisDatalist').innerHTML = mySiparisler.map(s => `<option value="${s.siparis_no}">${s.cari_ad} | ${s.urun_adi}</option>`).join('');
+    document.getElementById('teknikResimDatalist').innerHTML = mySiparisler.filter(s => s.teknik_resim_no).map(s => `<option value="${s.teknik_resim_no}">${s.urun_adi}</option>`).join('');
   }
 
-  // BANKA & KASA İŞLEMLERİ
+  // BANKA İŞLEMLERİ
   function openBankaModal(editId = '') {
     document.getElementById('bkEditId').value = editId;
     if (editId) {
       const b = state.bankalar.find(x => x.id === editId);
       if (!b) return;
-      document.getElementById('modalBankaTitle').textContent = 'BANKA / KASA HESABI DÜZENLE';
-      document.getElementById('btnSaveBanka').textContent = 'Değişiklikleri Kaydet';
+      document.getElementById('modalBankaTitle').textContent = 'BANKA / KASA DÜZENLE';
       document.getElementById('bkAd').value = b.banka_adi || '';
       document.getElementById('bkIban').value = b.sube_iban || '';
       document.getElementById('bkDoviz').value = b.doviz || 'TRY';
       document.getElementById('bkBakiye').value = b.acilis_bakiye || 0;
     } else {
-      document.getElementById('modalBankaTitle').textContent = `YENİ BANKA / KASA HESABI (${getActiveCompanyObj().ad})`;
-      document.getElementById('btnSaveBanka').textContent = 'Hesabı Kaydet';
+      document.getElementById('modalBankaTitle').textContent = `YENİ BANKA / KASA (${getActiveCompanyObj().ad})`;
       document.getElementById('bkAd').value = '';
       document.getElementById('bkIban').value = '';
       document.getElementById('bkDoviz').value = 'TRY';
@@ -1689,8 +1548,7 @@
   function saveBanka() {
     const editId = document.getElementById('bkEditId').value;
     const ad = document.getElementById('bkAd').value.trim();
-    if (!ad) return alert('Banka veya kasa adı zorunludur.');
-
+    if (!ad) return alert('Banka / kasa adı zorunludur.');
     const payload = {
       sirket_id: activeCompanyId,
       banka_adi: ad,
@@ -1698,39 +1556,23 @@
       doviz: document.getElementById('bkDoviz').value,
       acilis_bakiye: parseFloat(document.getElementById('bkBakiye').value) || 0
     };
-
     if (editId) {
       const idx = state.bankalar.findIndex(b => b.id === editId);
-      if (idx !== -1) {
-        state.bankalar[idx] = { ...state.bankalar[idx], ...payload };
-        state.bankaHareketleri.forEach(bh => { if (bh.banka_id === editId) { bh.banka_adi = ad; queueUpsert('BankaHareketleri', bh.id); } });
-        queueUpsert('Bankalar', editId);
-      }
-      showBanner('Banka / kasa hesabı güncellendi: ' + ad, 'success');
+      if (idx !== -1) { state.bankalar[idx] = { ...state.bankalar[idx], ...payload }; queueUpsert('Bankalar', editId); }
     } else {
       const item = { id: genId('bk'), ...payload };
       state.bankalar.push(item);
       queueUpsert('Bankalar', item.id);
-      showBanner('Banka / kasa hesabı eklendi: ' + ad, 'success');
     }
-
-    saveLocal();
-    closeModal('modalBanka');
-    renderAll();
-    runAutoSync(true);
+    saveLocal(); closeModal('modalBanka'); renderAll(); runAutoSync(true);
+    showBanner('Banka / kasa kaydedildi.', 'success');
   }
 
   function handleDeleteBanka(id) {
-    if (state.bankaHareketleri.some(bh => bh.banka_id === id)) {
-      return showBanner('Bu hesaba ait hareket kayıtları var. Önce ilgili hareketleri silin.', 'error');
-    }
+    if (state.bankaHareketleri.some(bh => bh.banka_id === id)) return showBanner('Bu hesaba ait hareketler var.', 'error');
     requestTwoStepDelete('bk_' + id, () => {
       state.bankalar = state.bankalar.filter(b => b.id !== id);
-      queueDelete('Bankalar', id);
-      saveLocal();
-      renderAll();
-      showBanner('Banka / kasa hesabı silindi.', 'success');
-      runAutoSync(true);
+      queueDelete('Bankalar', id); saveLocal(); renderAll(); runAutoSync(true);
     });
   }
 
@@ -1747,93 +1589,49 @@
   function toggleVirmanField() {
     const isVirman = document.getElementById('bhTur').value === 'Virman';
     document.getElementById('bhHedefBankaBox').classList.toggle('hidden', !isVirman);
-    document.getElementById('bhBankaLabel').textContent = isVirman ? 'Kaynak Hesap (Paranın Çıkacağı Hesap) *' : 'Banka / Kasa Hesabı *';
+    document.getElementById('bhBankaLabel').textContent = isVirman ? 'Kaynak Hesap *' : 'Banka / Kasa Hesabı *';
   }
 
   function saveBankaHareket() {
     const tur = document.getElementById('bhTur').value;
-    const bankaId = document.getElementById('bhBanka').value;
-    const banka = getActiveBankalar().find(b => b.id === bankaId);
-    if (!banka) return alert('Lütfen geçerli bir banka / kasa seçin.');
+    const banka = getActiveBankalar().find(b => b.id === document.getElementById('bhBanka').value);
+    if (!banka) return alert('Banka seçiniz.');
     const tutar = parseFloat(document.getElementById('bhTutar').value) || 0;
     if (tutar <= 0) return alert('Tutar 0 dan büyük olmalıdır.');
     const tarih = document.getElementById('bhTarih').value || todayStr();
     const aciklama = document.getElementById('bhAciklama').value.trim() || '-';
 
     if (tur === 'Virman') {
-      const hedefId = document.getElementById('bhHedefBanka').value;
-      const hedefBanka = getActiveBankalar().find(b => b.id === hedefId);
-      if (!hedefBanka || hedefBanka.id === banka.id) return alert('Virman için farklı bir hedef hesap seçmelisiniz.');
-
-      const cikisItem = {
-        id: genId('bh'),
-        sirket_id: activeCompanyId,
-        banka_id: banka.id,
-        banka_adi: banka.banka_adi,
-        tarih,
-        islem_turu: 'Çıkış',
-        kaynak: 'Virman',
-        tutar,
-        aciklama: `Virman → ${hedefBanka.banka_adi} | ${aciklama}`
-      };
-      const girisItem = {
-        id: genId('bh'),
-        sirket_id: activeCompanyId,
-        banka_id: hedefBanka.id,
-        banka_adi: hedefBanka.banka_adi,
-        tarih,
-        islem_turu: 'Giriş',
-        kaynak: 'Virman',
-        tutar,
-        aciklama: `Virman ← ${banka.banka_adi} | ${aciklama}`
-      };
-      state.bankaHareketleri.unshift(girisItem, cikisItem);
-      queueUpsert('BankaHareketleri', cikisItem.id);
-      queueUpsert('BankaHareketleri', girisItem.id);
-      showBanner('Hesaplar arası virman kaydedildi.', 'success');
+      const hedef = getActiveBankalar().find(b => b.id === document.getElementById('bhHedefBanka').value);
+      if (!hedef || hedef.id === banka.id) return alert('Farklı hedef hesap seçiniz.');
+      const cItem = { id: genId('bh'), sirket_id: activeCompanyId, banka_id: banka.id, banka_adi: banka.banka_adi, tarih, islem_turu: 'Çıkış', kaynak: 'Virman', tutar, aciklama: `Virman → ${hedef.banka_adi} | ${aciklama}` };
+      const gItem = { id: genId('bh'), sirket_id: activeCompanyId, banka_id: hedef.id, banka_adi: hedef.banka_adi, tarih, islem_turu: 'Giriş', kaynak: 'Virman', tutar, aciklama: `Virman ← ${banka.banka_adi} | ${aciklama}` };
+      state.bankaHareketleri.unshift(gItem, cItem);
+      queueUpsert('BankaHareketleri', cItem.id); queueUpsert('BankaHareketleri', gItem.id);
     } else {
-      const item = {
-        id: genId('bh'),
-        sirket_id: activeCompanyId,
-        banka_id: banka.id,
-        banka_adi: banka.banka_adi,
-        tarih,
-        islem_turu: tur,
-        kaynak: 'Manuel',
-        tutar,
-        aciklama
-      };
+      const item = { id: genId('bh'), sirket_id: activeCompanyId, banka_id: banka.id, banka_adi: banka.banka_adi, tarih, islem_turu: tur, kaynak: 'Manuel', tutar, aciklama };
       state.bankaHareketleri.unshift(item);
       queueUpsert('BankaHareketleri', item.id);
-      showBanner('Banka hareketi kaydedildi.', 'success');
     }
-
-    saveLocal();
-    closeModal('modalBankaHareket');
-    renderAll();
-    runAutoSync(true);
+    saveLocal(); closeModal('modalBankaHareket'); renderAll(); runAutoSync(true);
+    showBanner('Banka hareketi işlendi.', 'success');
   }
 
   function handleDeleteBankaHareket(id) {
     requestTwoStepDelete('bh_' + id, () => {
       state.bankaHareketleri = state.bankaHareketleri.filter(x => x.id !== id);
-      queueDelete('BankaHareketleri', id);
-      saveLocal();
-      renderAll();
-      showBanner('Banka hareketi silindi.', 'success');
-      runAutoSync(true);
+      queueDelete('BankaHareketleri', id); saveLocal(); renderAll(); runAutoSync(true);
     });
   }
 
-  // 1. SİPARİŞ İŞLEMLERİ
+  // SİPARİŞ İŞLEMLERİ
   function openSiparisModal(editId = '') {
     populateSelects();
     document.getElementById('spEditId').value = editId;
     if (editId) {
       const s = state.siparisler.find(x => x.id === editId);
       if (!s) return;
-      document.getElementById('modalSiparisTitle').textContent = 'SİPARİŞ DÜZENLE (' + s.siparis_no + ')';
-      document.getElementById('btnSaveSiparis').textContent = 'Değişiklikleri Kaydet';
+      document.getElementById('modalSiparisTitle').textContent = 'SİPARİŞ DÜZENLE';
       document.getElementById('spYon').value = s.yon || 'Satış';
       document.getElementById('spTarih').value = s.tarih || todayStr();
       document.getElementById('spNo').value = s.siparis_no || '';
@@ -1846,8 +1644,7 @@
       document.getElementById('spKdv').value = String(s.kdv_oran ?? 20);
       document.getElementById('spAciklama').value = s.aciklama || '';
     } else {
-      document.getElementById('modalSiparisTitle').textContent = `YENİ SİPARİŞ KAYDI (${getActiveCompanyObj().ad})`;
-      document.getElementById('btnSaveSiparis').textContent = 'Siparişi Kaydet';
+      document.getElementById('modalSiparisTitle').textContent = `YENİ SİPARİŞ (${getActiveCompanyObj().ad})`;
       document.getElementById('spYon').value = 'Satış';
       document.getElementById('spTarih').value = todayStr();
       document.getElementById('spNo').value = '';
@@ -1862,11 +1659,10 @@
     openModal('modalSiparis');
   }
 
-  async function saveSiparis() {
+  function saveSiparis() {
     const editId = document.getElementById('spEditId').value;
-    const cariId = document.getElementById('spCari').value;
-    const cari = getActiveCariler().find(c => c.id === cariId);
-    if (!cari) return alert('Lütfen aktif şirket için bir cari kart seçin.');
+    const cari = getActiveCariler().find(c => c.id === document.getElementById('spCari').value);
+    if (!cari) return alert('Cari seçiniz.');
     const sipNo = document.getElementById('spNo').value.trim();
     const urunAdi = document.getElementById('spUrunAdi').value.trim();
     if (!sipNo || !urunAdi) return alert('Sipariş No ve Ürün Adı zorunludur.');
@@ -1889,47 +1685,35 @@
 
     if (editId) {
       const idx = state.siparisler.findIndex(x => x.id === editId);
-      if (idx !== -1) {
-        state.siparisler[idx] = { ...state.siparisler[idx], ...payload };
-        queueUpsert('Siparisler', editId);
-      }
-      showBanner('Sipariş güncellendi: ' + sipNo, 'success');
+      if (idx !== -1) { state.siparisler[idx] = { ...state.siparisler[idx], ...payload }; queueUpsert('Siparisler', editId); }
     } else {
       const item = { id: genId('sp'), ...payload, teslim_edilen_adet: 0, durum: 'Açık' };
       state.siparisler.unshift(item);
       queueUpsert('Siparisler', item.id);
-      showBanner('Sipariş havuza eklendi: ' + sipNo, 'success');
     }
-
     recalculateOrderDeliveredCounts();
-    saveLocal();
-    closeModal('modalSiparis');
-    renderAll();
-    runAutoSync(true);
+    saveLocal(); closeModal('modalSiparis'); renderAll(); runAutoSync(true);
+    showBanner('Sipariş kaydedildi.', 'success');
   }
 
   function handleDeleteSiparis(id) {
     requestTwoStepDelete('sp_' + id, () => {
       state.siparisler = state.siparisler.filter(x => x.id !== id);
-      queueDelete('Siparisler', id);
-      saveLocal();
-      renderAll();
-      showBanner('Sipariş silindi.', 'success');
-      runAutoSync(true);
+      queueDelete('Siparisler', id); saveLocal(); renderAll(); runAutoSync(true);
     });
   }
 
-  // 2. ÇOK SATIRLI TESLİM FİŞİ İŞLEMLERİ
+  // TESLİM FİŞİ
   function addKalemRow(data = {}) {
     const tbody = document.getElementById('kalemRowsBody');
     const tr = document.createElement('tr');
     tr.innerHTML = `
-      <td><input type="text" list="siparisDatalist" class="k-sip" value="${data.siparis_no || ''}" placeholder="MS-2026-..." onchange="autoFillKalemFromOrder(this)" /></td>
-      <td><input type="text" class="k-lot" value="${data.lot_no || ''}" placeholder="260385" /></td>
-      <td><input type="text" list="teknikResimDatalist" class="k-tr" value="${data.teknik_resim_no || ''}" placeholder="281278" onchange="autoFillKalemFromOrder(this)" /></td>
-      <td><input type="text" class="k-urun" value="${data.urun_adi || ''}" placeholder="ARALAYICI..." /></td>
-      <td><input type="number" class="k-adet" step="0.01" value="${data.adet || ''}" placeholder="4800" oninput="updateTeslimModalTotal()" /></td>
-      <td><input type="number" class="k-fiyat" step="0.0001" value="${data.birim_fiyat ?? ''}" placeholder="0.0000" oninput="updateTeslimModalTotal()" /></td>
+      <td><input type="text" list="siparisDatalist" class="k-sip" value="${data.siparis_no || ''}" onchange="autoFillKalemFromOrder(this)" /></td>
+      <td><input type="text" class="k-lot" value="${data.lot_no || ''}" /></td>
+      <td><input type="text" list="teknikResimDatalist" class="k-tr" value="${data.teknik_resim_no || ''}" onchange="autoFillKalemFromOrder(this)" /></td>
+      <td><input type="text" class="k-urun" value="${data.urun_adi || ''}" /></td>
+      <td><input type="number" class="k-adet" step="0.01" value="${data.adet || ''}" oninput="updateTeslimModalTotal()" /></td>
+      <td><input type="number" class="k-fiyat" step="0.0001" value="${data.birim_fiyat ?? ''}" oninput="updateTeslimModalTotal()" /></td>
       <td><input type="number" class="k-kdv" value="${data.kdv_oran ?? 20}" oninput="updateTeslimModalTotal()" /></td>
       <td><button type="button" class="btn btn-sm btn-danger" onclick="this.closest('tr').remove(); updateTeslimModalTotal();">✕</button></td>
     `;
@@ -1941,19 +1725,10 @@
     const tr = inputEl.closest('tr');
     const sipVal = tr.querySelector('.k-sip').value.trim().toLowerCase();
     const trVal = tr.querySelector('.k-tr').value.trim().toLowerCase();
-    const cariId = document.getElementById('tfCari').value;
     const yon = document.getElementById('tfYon').value;
     const mySiparisler = getActiveSiparisler();
-
-    let matched = null;
-    if (sipVal && sipVal !== '-') {
-      matched = mySiparisler.find(s => s.siparis_no.trim().toLowerCase() === sipVal && s.yon === yon);
-    }
-    if (!matched && trVal) {
-      matched = mySiparisler.find(s => (s.teknik_resim_no || '').trim().toLowerCase() === trVal && s.cari_id === cariId && s.yon === yon)
-             || mySiparisler.find(s => (s.teknik_resim_no || '').trim().toLowerCase() === trVal && s.yon === yon);
-    }
-
+    let matched = (sipVal && sipVal !== '-') ? mySiparisler.find(s => s.siparis_no.trim().toLowerCase() === sipVal && s.yon === yon) : null;
+    if (!matched && trVal) matched = mySiparisler.find(s => (s.teknik_resim_no || '').trim().toLowerCase() === trVal && s.yon === yon);
     if (matched) {
       if (!tr.querySelector('.k-sip').value.trim()) tr.querySelector('.k-sip').value = matched.siparis_no;
       if (!tr.querySelector('.k-tr').value.trim()) tr.querySelector('.k-tr').value = matched.teknik_resim_no || '';
@@ -1975,9 +1750,7 @@
   function updateTeslimModalTotal() {
     let sum = 0;
     document.querySelectorAll('#kalemRowsBody tr').forEach(tr => {
-      const adet = parseFloat(tr.querySelector('.k-adet').value) || 0;
-      const fiyat = parseFloat(tr.querySelector('.k-fiyat').value) || 0;
-      sum += adet * fiyat;
+      sum += (parseFloat(tr.querySelector('.k-adet').value) || 0) * (parseFloat(tr.querySelector('.k-fiyat').value) || 0);
     });
     document.getElementById('tfModalToplam').textContent = fmtMoney(sum);
   }
@@ -1985,14 +1758,11 @@
   function openTeslimModal(editId = '') {
     populateSelects();
     document.getElementById('tfEditId').value = editId;
-    const tbody = document.getElementById('kalemRowsBody');
-    tbody.innerHTML = '';
-
+    document.getElementById('kalemRowsBody').innerHTML = '';
     if (editId) {
       const tf = state.teslimler.find(x => x.id === editId);
       if (!tf) return;
-      document.getElementById('modalTeslimTitle').textContent = 'TESLİM FİŞİ DÜZENLE (FİŞ NO: ' + tf.fis_no + ')';
-      document.getElementById('btnSaveTeslim').textContent = 'Değişiklikleri Kaydet';
+      document.getElementById('modalTeslimTitle').textContent = 'TESLİM FİŞİ DÜZENLE';
       document.getElementById('tfYon').value = tf.yon || 'Satış';
       document.getElementById('tfFisNo').value = tf.fis_no || '';
       document.getElementById('tfTarih').value = tf.tarih || todayStr();
@@ -2000,11 +1770,9 @@
       document.getElementById('tfTeslimEden').value = tf.teslim_eden || '';
       document.getElementById('tfTeslimAlan').value = tf.teslim_alan || '';
       document.getElementById('tfAciklama').value = tf.aciklama || '';
-      const kalemler = Array.isArray(tf.kalemler) && tf.kalemler.length ? tf.kalemler : [{}];
-      kalemler.forEach(k => addKalemRow(k));
+      (Array.isArray(tf.kalemler) && tf.kalemler.length ? tf.kalemler : [{}]).forEach(k => addKalemRow(k));
     } else {
       document.getElementById('modalTeslimTitle').textContent = `TESLİM FİŞİ GİRİŞİ (${getActiveCompanyObj().ad})`;
-      document.getElementById('btnSaveTeslim').textContent = 'Teslim Fişini Kaydet';
       document.getElementById('tfYon').value = 'Satış';
       document.getElementById('tfFisNo').value = '';
       document.getElementById('tfTarih').value = todayStr();
@@ -2016,11 +1784,10 @@
     openModal('modalTeslim');
   }
 
-  async function saveTeslimFisi() {
+  function saveTeslimFisi() {
     const editId = document.getElementById('tfEditId').value;
-    const cariId = document.getElementById('tfCari').value;
-    const cari = getActiveCariler().find(c => c.id === cariId);
-    if (!cari) return alert('Lütfen aktif şirket için firma (cari) seçin.');
+    const cari = getActiveCariler().find(c => c.id === document.getElementById('tfCari').value);
+    if (!cari) return alert('Firma seçiniz.');
     const fisNo = document.getElementById('tfFisNo').value.trim();
     if (!fisNo) return alert('Fiş No zorunludur.');
 
@@ -2032,20 +1799,11 @@
       const fiyat = parseFloat(tr.querySelector('.k-fiyat').value) || 0;
       const kdv = parseFloat(tr.querySelector('.k-kdv').value) || 20;
       if (urunAdi && adet > 0) {
-        kalemler.push({
-          siparis_no: tr.querySelector('.k-sip').value.trim() || '-',
-          lot_no: tr.querySelector('.k-lot').value.trim(),
-          teknik_resim_no: tr.querySelector('.k-tr').value.trim(),
-          urun_adi: urunAdi,
-          adet,
-          birim_fiyat: fiyat,
-          kdv_oran: kdv
-        });
+        kalemler.push({ siparis_no: tr.querySelector('.k-sip').value.trim() || '-', lot_no: tr.querySelector('.k-lot').value.trim(), teknik_resim_no: tr.querySelector('.k-tr').value.trim(), urun_adi: urunAdi, adet, birim_fiyat: fiyat, kdv_oran: kdv });
         toplamTutar += adet * fiyat;
       }
     });
-
-    if (!kalemler.length) return alert('En az 1 geçerli ürün satırı ve adedi girmelisiniz.');
+    if (!kalemler.length) return alert('En az 1 geçerli ürün satırı giriniz.');
 
     const payload = {
       sirket_id: activeCompanyId,
@@ -2063,46 +1821,26 @@
 
     if (editId) {
       const idx = state.teslimler.findIndex(x => x.id === editId);
-      if (idx !== -1) {
-        state.teslimler[idx] = { ...state.teslimler[idx], ...payload };
-        queueUpsert('Teslimler', editId);
-      }
-      showBanner('Teslim fişi güncellendi: Fiş No ' + fisNo, 'success');
+      if (idx !== -1) { state.teslimler[idx] = { ...state.teslimler[idx], ...payload }; queueUpsert('Teslimler', editId); }
     } else {
-      const item = {
-        id: genId('tf'),
-        ...payload,
-        durum: 'Fatura Bekliyor',
-        irsaliye_no: '',
-        fatura_no: ''
-      };
+      const item = { id: genId('tf'), ...payload, durum: 'Fatura Bekliyor', irsaliye_no: '', fatura_no: '' };
       state.teslimler.unshift(item);
       queueUpsert('Teslimler', item.id);
-      showBanner('Teslim fişi kaydedildi ve sipariş bakiyeleri güncellendi.', 'success');
     }
-
     recalculateOrderDeliveredCounts();
     getActiveSiparisler().forEach(s => queueUpsert('Siparisler', s.id));
-    saveLocal();
-    closeModal('modalTeslim');
-    renderAll();
-    runAutoSync(true);
+    saveLocal(); closeModal('modalTeslim'); renderAll(); runAutoSync(true);
+    showBanner('Teslim fişi kaydedildi.', 'success');
   }
 
   function handleDeleteTeslim(id) {
     requestTwoStepDelete('tf_' + id, () => {
       state.teslimler = state.teslimler.filter(x => x.id !== id);
-      queueDelete('Teslimler', id);
-      recalculateOrderDeliveredCounts();
-      getActiveSiparisler().forEach(s => queueUpsert('Siparisler', s.id));
-      saveLocal();
-      renderAll();
-      showBanner('Teslim fişi silindi.', 'success');
-      runAutoSync(true);
+      queueDelete('Teslimler', id); recalculateOrderDeliveredCounts();
+      saveLocal(); renderAll(); runAutoSync(true);
     });
   }
 
-  // LUCA FATURA EDİTÖRÜ HAZIRLIK
   function openLucaModal(id) {
     const tf = state.teslimler.find(x => x.id === id);
     if (!tf) return;
@@ -2111,99 +1849,61 @@
     document.getElementById('lucaIrsaliyeNo').value = tf.irsaliye_no || '';
     document.getElementById('lucaFaturaTarih').value = todayStr();
 
-    let matrahToplam = 0;
-    let kdvToplam = 0;
-    const lines = [
-      `KESEN ŞİRKET: ${getActiveCompanyObj().ad.toUpperCase()}`,
-      `MÜŞTERİ / FİRMA: ${tf.cari_ad} | TESLİM FİŞİ NO: ${tf.fis_no} | TARİH: ${tf.tarih}`,
-      `--------------------------------------------------------------------------------`
-    ];
-
+    let matrah = 0, kdv = 0;
+    const lines = [`KESEN ŞİRKET: ${getActiveCompanyObj().ad.toUpperCase()}`, `FİRMA: ${tf.cari_ad} | FİŞ NO: ${tf.fis_no} | TARİH: ${tf.tarih}`, `--------------------------------------------------------------------------------`];
     (tf.kalemler || []).forEach((k, idx) => {
-      const satTutar = (Number(k.adet) || 0) * (Number(k.birim_fiyat) || 0);
-      const satKdv = satTutar * ((Number(k.kdv_oran) || 20) / 100);
-      matrahToplam += satTutar;
-      kdvToplam += satKdv;
-      lines.push(
-        `${idx + 1}. ${k.urun_adi}\n` +
-        `   Sipariş No: ${k.siparis_no || '-'} | Lot No: ${k.lot_no || '-'} | Teknik Resim: ${k.teknik_resim_no || '-'}\n` +
-        `   Miktar: ${k.adet} Adet  x  Birim Fiyat: ${fmtUnitPrice(k.birim_fiyat)}  =  ${fmtMoney(satTutar)} (+%${k.kdv_oran || 20} KDV)`
-      );
+      const s = (Number(k.adet) || 0) * (Number(k.birim_fiyat) || 0);
+      matrah += s;
+      kdv += s * ((Number(k.kdv_oran) || 20) / 100);
+      lines.push(`${idx + 1}. ${k.urun_adi}\n   Sipariş: ${k.siparis_no || '-'} | Lot: ${k.lot_no || '-'} | Teknik Resim: ${k.teknik_resim_no || '-'}\n   Miktar: ${k.adet} Adet x ${fmtUnitPrice(k.birim_fiyat)} = ${fmtMoney(s)}`);
     });
-
-    lines.push(`--------------------------------------------------------------------------------`);
-    lines.push(`KDV HARİÇ MATRAH : ${fmtMoney(matrahToplam)}`);
-    lines.push(`HESAPLANAN KDV   : ${fmtMoney(kdvToplam)}`);
-    lines.push(`GENEL TOPLAM     : ${fmtMoney(matrahToplam + kdvToplam)}`);
-
+    lines.push(`--------------------------------------------------------------------------------`, `KDV HARİÇ MATRAH: ${fmtMoney(matrah)}`, `KDV TOPLAM      : ${fmtMoney(kdv)}`, `GENEL TOPLAM    : ${fmtMoney(matrah + kdv)}`);
     document.getElementById('lucaPreviewText').textContent = lines.join('\n');
     openModal('modalLuca');
   }
 
   function copyLucaText() {
     navigator.clipboard.writeText(document.getElementById('lucaPreviewText').textContent);
-    showBanner('Luca fatura kalem özeti panoya kopyalandı.', 'success');
+    showBanner('Luca özeti panoya kopyalandı.', 'success');
   }
 
-  async function confirmLucaInvoice() {
+  function confirmLucaInvoice() {
     const id = document.getElementById('lucaTeslimId').value;
     const ftrNo = document.getElementById('lucaFaturaNo').value.trim();
-    const irsNo = document.getElementById('lucaIrsaliyeNo').value.trim();
-    const ftrTarih = document.getElementById('lucaFaturaTarih').value || todayStr();
-    if (!ftrNo) return alert('Lütfen Luca Fatura Numarasını girin.');
-
+    if (!ftrNo) return alert('Fatura No giriniz.');
     const tf = state.teslimler.find(x => x.id === id);
     if (!tf) return;
+    const ftrTarih = document.getElementById('lucaFaturaTarih').value || todayStr();
+    const irsNo = document.getElementById('lucaIrsaliyeNo').value.trim();
 
-    let matrahToplam = 0;
-    let genelToplam = 0;
+    let matrah = 0, genel = 0;
     (tf.kalemler || []).forEach(k => {
       const s = (Number(k.adet) || 0) * (Number(k.birim_fiyat) || 0);
-      matrahToplam += s;
-      genelToplam += s * (1 + (Number(k.kdv_oran) || 20) / 100);
+      matrah += s;
+      genel += s * (1 + (Number(k.kdv_oran) || 20) / 100);
     });
-
     const cari = getActiveCariler().find(c => c.id === tf.cari_id);
-    const vadeGun = cari ? (cari.vade_gun || 30) : 30;
     const vadeDate = new Date(ftrTarih);
-    vadeDate.setDate(vadeDate.getDate() + vadeGun);
+    vadeDate.setDate(vadeDate.getDate() + (cari ? (cari.vade_gun || 30) : 30));
 
     const isSatis = (tf.yon || 'Satış') === 'Satış';
-    const yeniHareket = {
-      id: genId('hr'),
-      sirket_id: normalizeCompanyId(tf.sirket_id),
-      tarih: ftrTarih,
-      evrak_no: ftrNo,
-      cari_id: tf.cari_id,
-      cari_ad: tf.cari_ad,
-      tip: isSatis ? 'Satış Faturası' : 'Alış Faturası',
-      matrah: matrahToplam,
-      kdv_oran: 20,
-      borc: isSatis ? genelToplam : 0,
-      alacak: isSatis ? 0 : genelToplam,
-      vade_tarihi: vadeDate.toISOString().split('T')[0],
-      aciklama: `Teslim Fişi: ${tf.fis_no}${irsNo ? ' | İrs: ' + irsNo : ''} (${(tf.kalemler || []).length} kalem)`
+    const hr = {
+      id: genId('hr'), sirket_id: normalizeCompanyId(tf.sirket_id), tarih: ftrTarih, evrak_no: ftrNo,
+      cari_id: tf.cari_id, cari_ad: tf.cari_ad, tip: isSatis ? 'Satış Faturası' : 'Alış Faturası',
+      matrah, kdv_oran: 20, borc: isSatis ? genel : 0, alacak: isSatis ? 0 : genel,
+      vade_tarihi: vadeDate.toISOString().split('T')[0], aciklama: `Fiş: ${tf.fis_no}${irsNo ? ' | İrs: ' + irsNo : ''}`
     };
-
-    tf.durum = 'Faturalandı';
-    tf.fatura_no = ftrNo;
-    tf.irsaliye_no = irsNo;
-    state.hareketler.unshift(yeniHareket);
-
-    queueUpsert('Hareketler', yeniHareket.id);
-    queueUpsert('Teslimler', tf.id);
-    saveLocal();
-    closeModal('modalLuca');
-    renderAll();
-    showBanner(`${ftrNo} nolu fatura ${getActiveCompanyObj().ad} ön muhasebesine işlendi.`, 'success');
-    runAutoSync(true);
+    tf.durum = 'Faturalandı'; tf.fatura_no = ftrNo; tf.irsaliye_no = irsNo;
+    state.hareketler.unshift(hr);
+    queueUpsert('Hareketler', hr.id); queueUpsert('Teslimler', tf.id);
+    saveLocal(); closeModal('modalLuca'); renderAll(); runAutoSync(true);
+    showBanner(`${ftrNo} muhasebeye işlendi.`, 'success');
   }
 
-  // 3. FİNANS HAREKETLERİ
+  // FİNANS HAREKETLERİ
   function toggleHareketBankaField() {
     const tip = document.getElementById('hrTip').value;
-    const showBank = (tip === 'Tahsilat' || tip === 'Ödeme');
-    document.getElementById('hrBankaBox').classList.toggle('hidden', !showBank);
+    document.getElementById('hrBankaBox').classList.toggle('hidden', !(tip === 'Tahsilat' || tip === 'Ödeme'));
   }
 
   function openHareketModal() {
@@ -2217,13 +1917,11 @@
     openModal('modalHareket');
   }
 
-  async function saveHareket() {
-    const cariId = document.getElementById('hrCari').value;
-    const cari = getActiveCariler().find(c => c.id === cariId);
-    if (!cari) return alert('Lütfen aktif şirket için cari hesap seçin.');
+  function saveHareket() {
+    const cari = getActiveCariler().find(c => c.id === document.getElementById('hrCari').value);
+    if (!cari) return alert('Cari seçiniz.');
     const matrah = parseFloat(document.getElementById('hrMatrah').value) || 0;
     if (matrah <= 0) return alert('Tutar 0 dan büyük olmalıdır.');
-
     const tip = document.getElementById('hrTip').value;
     const kdvOran = (tip === 'Tahsilat' || tip === 'Ödeme') ? 0 : (parseFloat(document.getElementById('hrKdv').value) || 0);
     const toplam = matrah * (1 + kdvOran / 100);
@@ -2235,70 +1933,37 @@
     const banka = bankaId ? getActiveBankalar().find(b => b.id === bankaId) : null;
     if (banka) aciklama = `[${banka.banka_adi}] ` + aciklama;
 
-    let borc = 0, alacak = 0;
-    if (tip === 'Satış Faturası' || tip === 'Ödeme') borc = toplam;
-    if (tip === 'Alış Faturası' || tip === 'Tahsilat') alacak = toplam;
-
     const hrId = genId('hr');
     const item = {
-      id: hrId,
-      sirket_id: activeCompanyId,
-      tarih,
-      evrak_no: evrakNo,
-      cari_id: cari.id,
-      cari_ad: cari.ad,
-      tip,
-      matrah,
-      kdv_oran: kdvOran,
-      borc,
-      alacak,
-      vade_tarihi: document.getElementById('hrVade').value || null,
-      aciklama
+      id: hrId, sirket_id: activeCompanyId, tarih, evrak_no: evrakNo, cari_id: cari.id, cari_ad: cari.ad, tip,
+      matrah, kdv_oran: kdvOran,
+      borc: (tip === 'Satış Faturası' || tip === 'Ödeme') ? toplam : 0,
+      alacak: (tip === 'Alış Faturası' || tip === 'Tahsilat') ? toplam : 0,
+      vade_tarihi: document.getElementById('hrVade').value || null, aciklama
     };
-
     state.hareketler.unshift(item);
     queueUpsert('Hareketler', hrId);
 
-    if (banka && (tip === 'Tahsilat' || tip === 'Ödeme')) {
-      const bhItem = {
-        id: genId('bh'),
-        sirket_id: activeCompanyId,
-        banka_id: banka.id,
-        banka_adi: banka.banka_adi,
-        tarih,
-        islem_turu: tip === 'Tahsilat' ? 'Giriş' : 'Çıkış',
-        kaynak: tip,
-        referans_id: hrId,
-        tutar: toplam,
-        aciklama: `${cari.ad} (${evrakNo}) ${aciklama}`
-      };
-      state.bankaHareketleri.unshift(bhItem);
-      queueUpsert('BankaHareketleri', bhItem.id);
+    if (banka) {
+      const bh = { id: genId('bh'), sirket_id: activeCompanyId, banka_id: banka.id, banka_adi: banka.banka_adi, tarih, islem_turu: tip === 'Tahsilat' ? 'Giriş' : 'Çıkış', kaynak: tip, referans_id: hrId, tutar: toplam, aciklama: `${cari.ad} (${evrakNo})` };
+      state.bankaHareketleri.unshift(bh);
+      queueUpsert('BankaHareketleri', bh.id);
     }
-
-    saveLocal();
-    closeModal('modalHareket');
-    renderAll();
-    showBanner(banka ? `Finans hareketi ve ${banka.banka_adi} bakiyesi güncellendi.` : 'Finans hareketi kaydedildi.', 'success');
-    runAutoSync(true);
+    saveLocal(); closeModal('modalHareket'); renderAll(); runAutoSync(true);
+    showBanner('Finans hareketi kaydedildi.', 'success');
   }
 
   function handleDeleteHareket(id) {
     requestTwoStepDelete('hr_' + id, () => {
       state.hareketler = state.hareketler.filter(h => h.id !== id);
       queueDelete('Hareketler', id);
-      const linkedBh = state.bankaHareketleri.filter(bh => bh.referans_id === id);
-      linkedBh.forEach(bh => queueDelete('BankaHareketleri', bh.id));
+      state.bankaHareketleri.filter(bh => bh.referans_id === id).forEach(bh => queueDelete('BankaHareketleri', bh.id));
       state.bankaHareketleri = state.bankaHareketleri.filter(bh => bh.referans_id !== id);
-
-      saveLocal();
-      renderAll();
-      showBanner('Finans hareketi silindi.', 'success');
-      runAutoSync(true);
+      saveLocal(); renderAll(); runAutoSync(true);
     });
   }
 
-  // 4. CARİ KARTLAR (ŞİRKET SEÇİMİ + TÜMÜNÜ GÖSTERME DESTEKLİ)
+  // CARİ KARTLAR
   function openCariModal(editId = '') {
     populateSelects();
     document.getElementById('crEditId').value = editId;
@@ -2306,7 +1971,6 @@
       const c = state.cariler.find(x => x.id === editId);
       if (!c) return;
       document.getElementById('modalCariTitle').textContent = 'CARİ KART DÜZENLE';
-      document.getElementById('btnSaveCari').textContent = 'Değişiklikleri Kaydet';
       document.getElementById('crSirket').value = normalizeCompanyId(c.sirket_id);
       document.getElementById('crKod').value = c.kod || '';
       document.getElementById('crTip').value = c.tip || 'Müşteri';
@@ -2314,12 +1978,10 @@
       document.getElementById('crBakiye').value = c.baslangic_bakiye || 0;
       document.getElementById('crVade').value = c.vade_gun || 30;
     } else {
-      const count = getActiveCariler().length + 1;
-      const prefix = getActiveCompanyObj().kod.split('-')[0] || 'C';
-      document.getElementById('modalCariTitle').textContent = `YENİ CARİ KART (${getActiveCompanyObj().ad})`;
-      document.getElementById('btnSaveCari').textContent = 'Cari Kartı Kaydet';
+      const count = state.cariler.length + 1;
+      document.getElementById('modalCariTitle').textContent = `YENİ CARİ KART`;
       document.getElementById('crSirket').value = activeCompanyId;
-      document.getElementById('crKod').value = `${prefix}-${String(count).padStart(3, '0')}`;
+      document.getElementById('crKod').value = `C-${String(count).padStart(3, '0')}`;
       document.getElementById('crTip').value = 'Müşteri';
       document.getElementById('crAd').value = '';
       document.getElementById('crBakiye').value = '0';
@@ -2328,213 +1990,95 @@
     openModal('modalCari');
   }
 
-  async function saveCari() {
+  function saveCari() {
     const editId = document.getElementById('crEditId').value;
     const ad = document.getElementById('crAd').value.trim();
     if (!ad) return alert('Firma unvanı zorunludur.');
-    const targetSirketId = document.getElementById('crSirket').value || activeCompanyId;
-
     const payload = {
-      sirket_id: targetSirketId,
+      sirket_id: document.getElementById('crSirket').value || activeCompanyId,
       kod: document.getElementById('crKod').value.trim(),
       ad,
       tip: document.getElementById('crTip').value,
       baslangic_bakiye: parseFloat(document.getElementById('crBakiye').value) || 0,
       vade_gun: parseInt(document.getElementById('crVade').value) || 30
     };
-
     if (editId) {
       const idx = state.cariler.findIndex(c => c.id === editId);
-      if (idx !== -1) {
-        const oldAd = state.cariler[idx].ad;
-        state.cariler[idx] = { ...state.cariler[idx], ...payload };
-        queueUpsert('Cariler', editId);
-        if (oldAd !== ad) {
-          state.hareketler.forEach(h => { if (h.cari_id === editId) { h.cari_ad = ad; queueUpsert('Hareketler', h.id); } });
-          state.teslimler.forEach(t => { if (t.cari_id === editId) { t.cari_ad = ad; queueUpsert('Teslimler', t.id); } });
-          state.siparisler.forEach(s => { if (s.cari_id === editId) { s.cari_ad = ad; queueUpsert('Siparisler', s.id); } });
-        }
-        showBanner('Cari kart güncellendi: ' + ad, 'success');
-      }
+      if (idx !== -1) { state.cariler[idx] = { ...state.cariler[idx], ...payload }; queueUpsert('Cariler', editId); }
     } else {
       const item = { id: genId('cari'), ...payload };
       state.cariler.push(item);
       queueUpsert('Cariler', item.id);
-      showBanner('Cari kart kaydedildi: ' + ad, 'success');
     }
-
-    saveLocal();
-    closeModal('modalCari');
-    renderAll();
-    runAutoSync(true);
+    saveLocal(); closeModal('modalCari'); renderAll(); runAutoSync(true);
+    showBanner('Cari kart kaydedildi: ' + ad, 'success');
   }
 
   function handleDeleteCari(id) {
     if (state.hareketler.some(h => h.cari_id === id) || state.teslimler.some(t => t.cari_id === id) || state.siparisler.some(s => s.cari_id === id)) {
-      return showBanner('Bu cariye bağlı sipariş, teslim fişi veya fatura kaydı bulunuyor.', 'error');
+      return showBanner('Bu cariye bağlı işlem var, önce onları silin.', 'error');
     }
     requestTwoStepDelete('cari_' + id, () => {
       state.cariler = state.cariler.filter(c => c.id !== id);
-      queueDelete('Cariler', id);
-      saveLocal();
-      renderAll();
-      showBanner('Cari kart silindi.', 'success');
-      runAutoSync(true);
+      queueDelete('Cariler', id); saveLocal(); renderAll(); runAutoSync(true);
     });
   }
 
   // RENDER FUNCTIONS
   function renderKPIs() {
-    let toplamAlacak = 0, toplamBorc = 0;
-    const myCariler = getActiveCariler();
-    const myHareketler = getActiveHareketler();
-    const myTeslimler = getActiveTeslimler();
-    const mySiparisler = getActiveSiparisler();
-    const myBankalar = getActiveBankalar();
-
-    let tryNakit = 0;
+    let toplamAlacak = 0, toplamBorc = 0, tryNakit = 0;
     const fxParts = [];
-    myBankalar.forEach(b => {
+    getActiveBankalar().forEach(b => {
       const bal = getBankBalance(b);
       if (b.doviz === 'TRY') tryNakit += bal;
       else fxParts.push(fmtMoney(bal, b.doviz));
     });
-
-    myCariler.forEach(c => {
-      const cH = myHareketler.filter(h => h.cari_id === c.id);
-      const net = (Number(c.baslangic_bakiye) || 0) + cH.reduce((s, h) => s + (Number(h.borc) || 0) - (Number(h.alacak) || 0), 0);
+    const myHareketler = getActiveHareketler();
+    getActiveCariler().forEach(c => {
+      const net = (Number(c.baslangic_bakiye) || 0) + myHareketler.filter(h => h.cari_id === c.id).reduce((s, h) => s + (Number(h.borc) || 0) - (Number(h.alacak) || 0), 0);
       if (c.tip === 'Müşteri' && net > 0) toplamAlacak += net;
       if (c.tip === 'Tedarikçi' && net < 0) toplamBorc += Math.abs(net);
     });
-
-    const bekleyenFisler = myTeslimler.filter(t => t.durum === 'Fatura Bekliyor');
-    const bekleyenTutar = bekleyenFisler.reduce((s, t) => s + (Number(t.toplam_tutar) || 0), 0);
-    const acikSiparisler = mySiparisler.filter(s => s.durum === 'Açık');
+    const bekleyenFisler = getActiveTeslimler().filter(t => t.durum === 'Fatura Bekliyor');
+    const acikSiparisler = getActiveSiparisler().filter(s => s.durum === 'Açık');
 
     document.getElementById('kpiNakit').textContent = fmtMoney(tryNakit, 'TRY');
-    document.getElementById('kpiNakitSub').textContent = fxParts.length
-      ? `${myBankalar.length} hesap · Döviz: ${fxParts.join(' | ')}`
-      : `${myBankalar.length} aktif banka / kasa hesabı`;
-
+    document.getElementById('kpiNakitSub').textContent = fxParts.length ? `${getActiveBankalar().length} hesap · ${fxParts.join(' | ')}` : `${getActiveBankalar().length} hesap`;
     document.getElementById('kpiAlacak').textContent = fmtMoney(toplamAlacak);
     document.getElementById('kpiBorc').textContent = fmtMoney(toplamBorc);
-    document.getElementById('kpiFaturaBekleyen').textContent = fmtMoney(bekleyenTutar);
-    document.getElementById('kpiFaturaBekleyenSub').textContent = `${bekleyenFisler.length} teslim fişi Luca'da fatura bekliyor`;
+    document.getElementById('kpiFaturaBekleyen').textContent = fmtMoney(bekleyenFisler.reduce((s, t) => s + (Number(t.toplam_tutar) || 0), 0));
+    document.getElementById('kpiFaturaBekleyenSub').textContent = `${bekleyenFisler.length} teslim fişi fatura bekliyor`;
     document.getElementById('kpiAcikSiparis').textContent = `${acikSiparisler.length} Sipariş`;
-    document.getElementById('kpiAcikSiparisSub').textContent = `Satış: ${acikSiparisler.filter(s => s.yon === 'Satış').length} · Alış: ${acikSiparisler.filter(s => s.yon === 'Alış').length}`;
-
     document.getElementById('openOrderBadge').textContent = acikSiparisler.length;
     document.getElementById('pendingInvoiceBadge').textContent = bekleyenFisler.length;
     document.getElementById('cariCountBadge').textContent = state.cariler.length;
-  }
-
-  function renderBankalar() {
-    const myBankalar = getActiveBankalar();
-    const grid = document.getElementById('bankCardsGrid');
-    if (!myBankalar.length) {
-      grid.innerHTML = `<div class="bank-card" style="grid-column:1/-1;"><div class="empty-state" style="padding:20px;"><div class="empty-code">[ ${getActiveCompanyObj().ad.toUpperCase()} — TANIMLI BANKA / KASA BULUNMUYOR ]</div>"+ Yeni Banka / Kasa Ekle" butonuyla banka hesaplarınızı tanımlayın.</div></div>`;
-    } else {
-      grid.innerHTML = myBankalar.map(b => {
-        const bal = getBankBalance(b);
-        const isConfirm = pendingDeleteKey === 'bk_' + b.id;
-        return `
-          <div class="bank-card">
-            <div style="display:flex;justify-content:space-between;align-items:flex-start;">
-              <div>
-                <div class="mono" style="font-size:11px;color:var(--text-muted);">${b.sube_iban || 'HESAP'} · ${b.doviz}</div>
-                <strong style="font-size:14px;">${b.banka_adi}</strong>
-              </div>
-              <div class="action-group">
-                <button class="btn btn-sm btn-blue" onclick="openBankaModal('${b.id}')">Düzenle</button>
-                <button class="btn btn-sm ${isConfirm ? 'btn-danger-confirm' : 'btn-danger'}" onclick="handleDeleteBanka('${b.id}')">${isConfirm ? 'Onayla?' : 'Sil'}</button>
-              </div>
-            </div>
-            <div class="mono" style="font-size:20px;font-weight:700;color:${bal >= 0 ? 'var(--green)' : 'var(--red)'};">
-              ${fmtMoney(bal, b.doviz)}
-            </div>
-            <div class="mono" style="font-size:11px;color:var(--text-muted);">Açılış Devri: ${fmtMoney(b.acilis_bakiye, b.doviz)}</div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    const q = document.getElementById('globalSearch').value.toLowerCase();
-    const selectedBanka = document.getElementById('filterBankaSelect').value;
-    const rows = getActiveBankaHareketleri().filter(bh => {
-      if (selectedBanka && bh.banka_id !== selectedBanka) return false;
-      if (q && !`${bh.banka_adi} ${bh.aciklama} ${bh.kaynak}`.toLowerCase().includes(q)) return false;
-      return true;
-    });
-
-    const tbody = document.getElementById('bankaHareketlerBody');
-    if (!rows.length) {
-      tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state"><div class="empty-code">[ BANKA / KASA HAREKETİ BULUNMUYOR ]</div>Tahsilat/Ödeme girdiğinizde veya "+ Banka Giriş / Çıkış / Virman" kullandığınızda hareketler burada listelenir.</div></td></tr>`;
-      return;
-    }
-
-    tbody.innerHTML = rows.map(bh => {
-      const bObj = myBankalar.find(b => b.id === bh.banka_id);
-      const curr = bObj ? bObj.doviz : 'TRY';
-      const isConfirm = pendingDeleteKey === 'bh_' + bh.id;
-      return `
-        <tr>
-          <td class="mono">${bh.tarih}</td>
-          <td><strong>${bh.banka_adi}</strong></td>
-          <td><span class="pill ${bh.islem_turu === 'Giriş' ? 'pill-alacak' : 'pill-borc'}">${bh.islem_turu}</span></td>
-          <td class="mono">${bh.kaynak || 'Manuel'}</td>
-          <td>${bh.aciklama || '-'}</td>
-          <td class="num" style="color:var(--green);">${bh.islem_turu === 'Giriş' ? fmtMoney(bh.tutar, curr) : '-'}</td>
-          <td class="num" style="color:var(--red);">${bh.islem_turu === 'Çıkış' ? fmtMoney(bh.tutar, curr) : '-'}</td>
-          <td><button class="btn btn-sm ${isConfirm ? 'btn-danger-confirm' : 'btn-danger'}" onclick="handleDeleteBankaHareket('${bh.id}')">${isConfirm ? 'Onayla?' : 'Sil'}</button></td>
-        </tr>
-      `;
-    }).join('');
   }
 
   function renderSiparisler() {
     const q = document.getElementById('globalSearch').value.toLowerCase();
     const yon = document.getElementById('filterSipYon').value;
     const durum = document.getElementById('filterSipDurum').value;
-
-    const rows = getActiveSiparisler().filter(s => {
-      if (yon && s.yon !== yon) return false;
-      if (durum && s.durum !== durum) return false;
-      if (q && !`${s.siparis_no} ${s.teknik_resim_no} ${s.cari_ad} ${s.urun_adi}`.toLowerCase().includes(q)) return false;
-      return true;
-    });
-
+    const rows = getActiveSiparisler().filter(s => (!yon || s.yon === yon) && (!durum || s.durum === durum) && (!q || `${s.siparis_no} ${s.teknik_resim_no} ${s.cari_ad} ${s.urun_adi}`.toLowerCase().includes(q)));
     const tbody = document.getElementById('siparislerBody');
-    if (!rows.length) {
-      tbody.innerHTML = `<tr><td colspan="13"><div class="empty-state"><div class="empty-code">[ ${getActiveCompanyObj().ad.toUpperCase()} — SİPARİŞ KAYDI BULUNMUYOR ]</div>"+ Yeni Sipariş Gir" butonuyla sipariş ekleyebilirsiniz.</div></td></tr>`;
-      return;
-    }
-
+    if (!rows.length) { tbody.innerHTML = `<tr><td colspan="13"><div class="empty-state">[ SİPARİŞ KAYDI BULUNMUYOR ]</div></td></tr>`; return; }
     tbody.innerHTML = rows.map(s => {
       const kalan = (Number(s.siparis_adet) || 0) - (Number(s.teslim_edilen_adet) || 0);
-      const toplam = (Number(s.siparis_adet) || 0) * (Number(s.birim_fiyat) || 0);
       const isConfirm = pendingDeleteKey === 'sp_' + s.id;
-      return `
-        <tr>
-          <td><span class="pill ${s.yon === 'Satış' ? 'pill-shipped' : 'pill-pending'}">${s.yon}</span></td>
-          <td class="mono">${s.tarih}</td>
-          <td class="mono"><strong>${s.siparis_no}</strong></td>
-          <td><strong>${s.cari_ad}</strong></td>
-          <td class="mono">${s.teknik_resim_no || '-'}</td>
-          <td>${s.urun_adi}</td>
-          <td class="num">${s.siparis_adet} ${s.birim}</td>
-          <td class="num" style="color:var(--blue);">${s.teslim_edilen_adet || 0}</td>
-          <td class="num" style="color:${kalan > 0 ? 'var(--accent)' : 'var(--green)'};"><strong>${kalan}</strong></td>
-          <td class="num">${fmtUnitPrice(s.birim_fiyat)}</td>
-          <td class="num"><strong>${fmtMoney(toplam)}</strong></td>
-          <td><span class="pill ${s.durum === 'Tamamlandı' ? 'pill-invoiced' : 'pill-pending'}">${s.durum}</span></td>
-          <td>
-            <div class="action-group">
-              <button class="btn btn-sm btn-blue" onclick="openSiparisModal('${s.id}')">Düzenle</button>
-              <button class="btn btn-sm ${isConfirm ? 'btn-danger-confirm' : 'btn-danger'}" onclick="handleDeleteSiparis('${s.id}')">${isConfirm ? 'Onayla?' : 'Sil'}</button>
-            </div>
-          </td>
-        </tr>
-      `;
+      return `<tr>
+        <td><span class="pill ${s.yon === 'Satış' ? 'pill-shipped' : 'pill-pending'}">${s.yon}</span></td>
+        <td class="mono">${s.tarih}</td>
+        <td class="mono"><strong>${s.siparis_no}</strong></td>
+        <td><strong>${s.cari_ad}</strong></td>
+        <td class="mono">${s.teknik_resim_no || '-'}</td>
+        <td>${s.urun_adi}</td>
+        <td class="num">${s.siparis_adet} ${s.birim}</td>
+        <td class="num">${s.teslim_edilen_adet || 0}</td>
+        <td class="num"><strong>${kalan}</strong></td>
+        <td class="num">${fmtUnitPrice(s.birim_fiyat)}</td>
+        <td class="num"><strong>${fmtMoney((Number(s.siparis_adet) || 0) * (Number(s.birim_fiyat) || 0))}</strong></td>
+        <td><span class="pill ${s.durum === 'Tamamlandı' ? 'pill-invoiced' : 'pill-pending'}">${s.durum}</span></td>
+        <td><div class="action-group"><button class="btn btn-sm btn-blue" onclick="openSiparisModal('${s.id}')">Düzenle</button><button class="btn btn-sm ${isConfirm ? 'btn-danger-confirm' : 'btn-danger'}" onclick="handleDeleteSiparis('${s.id}')">${isConfirm ? 'Onayla?' : 'Sil'}</button></div></td>
+      </tr>`;
     }).join('');
   }
 
@@ -2542,54 +2086,22 @@
     const q = document.getElementById('globalSearch').value.toLowerCase();
     const yon = document.getElementById('filterTeslimYon').value;
     const durum = document.getElementById('filterTeslimDurum').value;
-
-    const rows = getActiveTeslimler().filter(t => {
-      if (yon && (t.yon || 'Satış') !== yon) return false;
-      if (durum && t.durum !== durum) return false;
-      const kalemTxt = (t.kalemler || []).map(k => `${k.siparis_no} ${k.lot_no} ${k.teknik_resim_no} ${k.urun_adi}`).join(' ');
-      if (q && !`${t.fis_no} ${t.cari_ad} ${t.fatura_no} ${kalemTxt}`.toLowerCase().includes(q)) return false;
-      return true;
-    });
-
+    const rows = getActiveTeslimler().filter(t => (!yon || (t.yon || 'Satış') === yon) && (!durum || t.durum === durum) && (!q || `${t.fis_no} ${t.cari_ad} ${JSON.stringify(t.kalemler)}`.toLowerCase().includes(q)));
     const tbody = document.getElementById('uretimBody');
-    if (!rows.length) {
-      tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state"><div class="empty-code">[ ${getActiveCompanyObj().ad.toUpperCase()} — TESLİM FİŞİ BULUNMUYOR ]</div>"+ Yeni Teslim Fişi Gir" ile Prodobit fişlerini ekleyebilirsiniz.</div></td></tr>`;
-      return;
-    }
-
+    if (!rows.length) { tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state">[ TESLİM FİŞİ BULUNMUYOR ]</div></td></tr>`; return; }
     tbody.innerHTML = rows.map(t => {
       const isConfirm = pendingDeleteKey === 'tf_' + t.id;
-      const kalemHtml = (t.kalemler || []).map(k => `
-        <div class="kalem-mini-row">
-          <strong>${k.urun_adi}</strong> · Sip: <span>${k.siparis_no || '-'}</span> · Lot: <span>${k.lot_no || '-'}</span> · TR: <span>${k.teknik_resim_no || '-'}</span> · <strong>${k.adet} Adet</strong> × ${fmtUnitPrice(k.birim_fiyat)}
-        </div>
-      `).join('');
-
-      const statusBadge = t.durum === 'Faturalandı'
-        ? `<span class="pill pill-invoiced">Faturalandı (${t.fatura_no})</span>`
-        : `<span class="pill pill-pending">Fatura Bekliyor</span>`;
-
-      return `
-        <tr>
-          <td><span class="pill ${(t.yon || 'Satış') === 'Satış' ? 'pill-shipped' : 'pill-pending'}">${t.yon || 'Satış'}</span></td>
-          <td class="mono">${t.tarih}<br><strong>Fiş: ${t.fis_no}</strong></td>
-          <td><strong>${t.cari_ad}</strong></td>
-          <td><div class="kalem-mini-list">${kalemHtml}</div></td>
-          <td class="num"><strong>${fmtMoney(t.toplam_tutar)}</strong></td>
-          <td>${statusBadge}</td>
-          <td>
-            <button class="btn btn-sm ${t.durum === 'Faturalandı' ? '' : 'btn-success'}" onclick="openLucaModal('${t.id}')">
-              ${t.durum === 'Faturalandı' ? 'Luca Özeti Gör' : 'Luca & Faturalandır →'}
-            </button>
-          </td>
-          <td>
-            <div class="action-group">
-              <button class="btn btn-sm btn-blue" onclick="openTeslimModal('${t.id}')">Düzenle</button>
-              <button class="btn btn-sm ${isConfirm ? 'btn-danger-confirm' : 'btn-danger'}" onclick="handleDeleteTeslim('${t.id}')">${isConfirm ? 'Onayla?' : 'Sil'}</button>
-            </div>
-          </td>
-        </tr>
-      `;
+      const kalemHtml = (t.kalemler || []).map(k => `<div class="kalem-mini-row"><strong>${k.urun_adi}</strong> · Sip: ${k.siparis_no || '-'} · Lot: ${k.lot_no || '-'} · TR: ${k.teknik_resim_no || '-'} · <strong>${k.adet} Adet</strong> × ${fmtUnitPrice(k.birim_fiyat)}</div>`).join('');
+      return `<tr>
+        <td><span class="pill ${(t.yon || 'Satış') === 'Satış' ? 'pill-shipped' : 'pill-pending'}">${t.yon || 'Satış'}</span></td>
+        <td class="mono">${t.tarih}<br><strong>Fiş: ${t.fis_no}</strong></td>
+        <td><strong>${t.cari_ad}</strong></td>
+        <td><div class="kalem-mini-list">${kalemHtml}</div></td>
+        <td class="num"><strong>${fmtMoney(t.toplam_tutar)}</strong></td>
+        <td>${t.durum === 'Faturalandı' ? `<span class="pill pill-invoiced">Faturalandı (${t.fatura_no})</span>` : `<span class="pill pill-pending">Fatura Bekliyor</span>`}</td>
+        <td><button class="btn btn-sm ${t.durum === 'Faturalandı' ? '' : 'btn-success'}" onclick="openLucaModal('${t.id}')">${t.durum === 'Faturalandı' ? 'Luca Özeti' : 'Luca & Faturalandır →'}</button></td>
+        <td><div class="action-group"><button class="btn btn-sm btn-blue" onclick="openTeslimModal('${t.id}')">Düzenle</button><button class="btn btn-sm ${isConfirm ? 'btn-danger-confirm' : 'btn-danger'}" onclick="handleDeleteTeslim('${t.id}')">${isConfirm ? 'Onayla?' : 'Sil'}</button></div></td>
+      </tr>`;
     }).join('');
   }
 
@@ -2598,38 +2110,24 @@
     const tip = document.getElementById('filterIslem').value;
     const sDate = document.getElementById('filterStart').value;
     const eDate = document.getElementById('filterEnd').value;
-
-    const rows = getActiveHareketler().filter(h => {
-      if (tip && h.tip !== tip) return false;
-      if (sDate && h.tarih < sDate) return false;
-      if (eDate && h.tarih > eDate) return false;
-      if (q && !`${h.cari_ad} ${h.evrak_no} ${h.aciklama} ${h.tip}`.toLowerCase().includes(q)) return false;
-      return true;
-    });
-
+    const rows = getActiveHareketler().filter(h => (!tip || h.tip === tip) && (!sDate || h.tarih >= sDate) && (!eDate || h.tarih <= eDate) && (!q || `${h.cari_ad} ${h.evrak_no} ${h.aciklama}`.toLowerCase().includes(q)));
     const tbody = document.getElementById('jurnalBody');
-    if (!rows.length) {
-      tbody.innerHTML = `<tr><td colspan="11"><div class="empty-state"><div class="empty-code">[ ${getActiveCompanyObj().ad.toUpperCase()} — FİNANS HAREKETİ BULUNMUYOR ]</div>Henüz fatura veya ödeme hareketi girilmedi.</div></td></tr>`;
-      return;
-    }
-
+    if (!rows.length) { tbody.innerHTML = `<tr><td colspan="11"><div class="empty-state">[ FİNANS HAREKETİ BULUNMUYOR ]</div></td></tr>`; return; }
     tbody.innerHTML = rows.map(h => {
       const isConfirm = pendingDeleteKey === 'hr_' + h.id;
-      return `
-        <tr>
-          <td class="mono">${h.tarih}</td>
-          <td class="mono"><strong>${h.evrak_no || '-'}</strong></td>
-          <td><strong>${h.cari_ad}</strong></td>
-          <td><span class="pill ${h.borc > 0 ? 'pill-borc' : 'pill-alacak'}">${h.tip}</span></td>
-          <td class="num">${fmtMoney(h.matrah)}</td>
-          <td class="num">%${h.kdv_oran || 0}</td>
-          <td class="num" style="color:var(--red);">${h.borc > 0 ? fmtMoney(h.borc) : '-'}</td>
-          <td class="num" style="color:var(--green);">${h.alacak > 0 ? fmtMoney(h.alacak) : '-'}</td>
-          <td class="mono">${h.vade_tarihi || '-'}</td>
-          <td>${h.aciklama || '-'}</td>
-          <td><button class="btn btn-sm ${isConfirm ? 'btn-danger-confirm' : 'btn-danger'}" onclick="handleDeleteHareket('${h.id}')">${isConfirm ? 'Onayla?' : 'Sil'}</button></td>
-        </tr>
-      `;
+      return `<tr>
+        <td class="mono">${h.tarih}</td>
+        <td class="mono"><strong>${h.evrak_no || '-'}</strong></td>
+        <td><strong>${h.cari_ad}</strong></td>
+        <td><span class="pill ${h.borc > 0 ? 'pill-borc' : 'pill-alacak'}">${h.tip}</span></td>
+        <td class="num">${fmtMoney(h.matrah)}</td>
+        <td class="num">%${h.kdv_oran || 0}</td>
+        <td class="num" style="color:var(--red);">${h.borc > 0 ? fmtMoney(h.borc) : '-'}</td>
+        <td class="num" style="color:var(--green);">${h.alacak > 0 ? fmtMoney(h.alacak) : '-'}</td>
+        <td class="mono">${h.vade_tarihi || '-'}</td>
+        <td>${h.aciklama || '-'}</td>
+        <td><button class="btn btn-sm ${isConfirm ? 'btn-danger-confirm' : 'btn-danger'}" onclick="handleDeleteHareket('${h.id}')">${isConfirm ? 'Onayla?' : 'Sil'}</button></td>
+      </tr>`;
     }).join('');
   }
 
@@ -2637,43 +2135,23 @@
     const q = document.getElementById('globalSearch').value.toLowerCase();
     const tip = document.getElementById('filterCariTip').value;
     const scope = document.getElementById('filterCariScope').value;
-
     const sourceList = scope === 'active' ? getActiveCariler() : state.cariler;
-    const rows = sourceList.filter(c => {
-      if (tip && c.tip !== tip) return false;
-      if (q && !`${c.kod} ${c.ad} ${c.tip} ${getCompanyNameById(c.sirket_id)}`.toLowerCase().includes(q)) return false;
-      return true;
-    });
-
+    const rows = sourceList.filter(c => (!tip || c.tip === tip) && (!q || `${c.kod} ${c.ad} ${c.tip} ${getCompanyNameById(c.sirket_id)}`.toLowerCase().includes(q)));
     const tbody = document.getElementById('carilerBody');
-    if (!rows.length) {
-      tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state"><div class="empty-code">[ CARİ KART BULUNMUYOR ]</div>"+ Yeni Cari Kart" butonuyla müşteri ve tedarikçilerinizi ekleyin.</div></td></tr>`;
-      return;
-    }
-
+    if (!rows.length) { tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state">[ CARİ KART BULUNMUYOR ]</div></td></tr>`; return; }
     tbody.innerHTML = rows.map(c => {
-      const cH = state.hareketler.filter(h => h.cari_id === c.id);
-      const net = (Number(c.baslangic_bakiye) || 0) + cH.reduce((s, h) => s + (Number(h.borc) || 0) - (Number(h.alacak) || 0), 0);
+      const net = (Number(c.baslangic_bakiye) || 0) + state.hareketler.filter(h => h.cari_id === c.id).reduce((s, h) => s + (Number(h.borc) || 0) - (Number(h.alacak) || 0), 0);
       const isConfirm = pendingDeleteKey === 'cari_' + c.id;
-      const compName = getCompanyNameById(c.sirket_id);
-      return `
-        <tr>
-          <td class="mono">${c.kod || '-'}</td>
-          <td><strong>${c.ad}</strong></td>
-          <td><span class="mono" style="font-size:11px;color:var(--text-muted);">${compName}</span></td>
-          <td><span class="pill ${c.tip === 'Müşteri' ? 'pill-shipped' : 'pill-pending'}">${c.tip}</span></td>
-          <td class="num">${c.vade_gun || 0} Gün</td>
-          <td class="num">${fmtMoney(c.baslangic_bakiye)}</td>
-          <td class="num"><strong>${fmtMoney(net)}</strong></td>
-          <td>
-            <div class="action-group">
-              <button class="btn btn-sm" onclick="goToEkstre('${c.id}')">Ekstre</button>
-              <button class="btn btn-sm btn-blue" onclick="openCariModal('${c.id}')">Düzenle</button>
-              <button class="btn btn-sm ${isConfirm ? 'btn-danger-confirm' : 'btn-danger'}" onclick="handleDeleteCari('${c.id}')">${isConfirm ? 'Onayla?' : 'Sil'}</button>
-            </div>
-          </td>
-        </tr>
-      `;
+      return `<tr>
+        <td class="mono">${c.kod || '-'}</td>
+        <td><strong>${c.ad}</strong></td>
+        <td><span class="mono" style="font-size:11px;color:var(--text-muted);">${getCompanyNameById(c.sirket_id)}</span></td>
+        <td><span class="pill ${c.tip === 'Müşteri' ? 'pill-shipped' : 'pill-pending'}">${c.tip}</span></td>
+        <td class="num">${c.vade_gun || 0} Gün</td>
+        <td class="num">${fmtMoney(c.baslangic_bakiye)}</td>
+        <td class="num"><strong>${fmtMoney(net)}</strong></td>
+        <td><div class="action-group"><button class="btn btn-sm" onclick="goToEkstre('${c.id}')">Ekstre</button><button class="btn btn-sm btn-blue" onclick="openCariModal('${c.id}')">Düzenle</button><button class="btn btn-sm ${isConfirm ? 'btn-danger-confirm' : 'btn-danger'}" onclick="handleDeleteCari('${c.id}')">${isConfirm ? 'Onayla?' : 'Sil'}</button></div></td>
+      </tr>`;
     }).join('');
   }
 
@@ -2684,39 +2162,52 @@
   }
 
   function renderEkstre() {
-    const cariId = document.getElementById('ekstreCariSelect').value;
-    const cari = state.cariler.find(c => c.id === cariId);
+    const cari = state.cariler.find(c => c.id === document.getElementById('ekstreCariSelect').value);
     const tbody = document.getElementById('ekstreBody');
-    if (!cari) {
-      tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state">Ekstresini görmek istediğiniz cariyi yukarıdan seçin.</div></td></tr>`;
-      return;
-    }
-
+    if (!cari) { tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state">Cari seçiniz.</div></td></tr>`; return; }
     let running = Number(cari.baslangic_bakiye) || 0;
     const rows = state.hareketler.filter(h => h.cari_id === cari.id).slice().reverse();
-
-    let html = `
-      <tr style="background:var(--surface-alt);">
-        <td class="mono">-</td><td class="mono">DEVİR</td><td>Açılış Bakiyesi</td><td>Dönem başı devir</td>
-        <td class="num">-</td><td class="num">-</td><td class="num"><strong>${fmtMoney(running)}</strong></td>
-      </tr>
-    `;
-
+    let html = `<tr style="background:var(--surface-alt);"><td class="mono">-</td><td class="mono">DEVİR</td><td>Açılış Bakiyesi</td><td>-</td><td class="num">-</td><td class="num">-</td><td class="num"><strong>${fmtMoney(running)}</strong></td></tr>`;
     html += rows.map(h => {
       running += (Number(h.borc) || 0) - (Number(h.alacak) || 0);
-      return `
-        <tr>
-          <td class="mono">${h.tarih}</td>
-          <td class="mono">${h.evrak_no || '-'}</td>
-          <td>${h.tip}</td>
-          <td>${h.aciklama || '-'}</td>
-          <td class="num" style="color:var(--red);">${h.borc > 0 ? fmtMoney(h.borc) : '-'}</td>
-          <td class="num" style="color:var(--green);">${h.alacak > 0 ? fmtMoney(h.alacak) : '-'}</td>
-          <td class="num"><strong>${fmtMoney(running)}</strong></td>
-        </tr>
-      `;
+      return `<tr><td class="mono">${h.tarih}</td><td class="mono">${h.evrak_no || '-'}</td><td>${h.tip}</td><td>${h.aciklama || '-'}</td><td class="num">${h.borc > 0 ? fmtMoney(h.borc) : '-'}</td><td class="num">${h.alacak > 0 ? fmtMoney(h.alacak) : '-'}</td><td class="num"><strong>${fmtMoney(running)}</strong></td></tr>`;
     }).join('');
     tbody.innerHTML = html;
+  }
+
+  function renderBankalar() {
+    const myBankalar = getActiveBankalar();
+    const grid = document.getElementById('bankCardsGrid');
+    grid.innerHTML = !myBankalar.length
+      ? `<div class="bank-card" style="grid-column:1/-1;"><div class="empty-state" style="padding:20px;">[ TANIMLI BANKA / KASA BULUNMUYOR ]</div></div>`
+      : myBankalar.map(b => {
+          const bal = getBankBalance(b);
+          const isConfirm = pendingDeleteKey === 'bk_' + b.id;
+          return `<div class="bank-card">
+            <div style="display:flex;justify-content:space-between;">
+              <div><div class="mono" style="font-size:11px;color:var(--text-muted);">${b.sube_iban || 'HESAP'} · ${b.doviz}</div><strong>${b.banka_adi}</strong></div>
+              <div class="action-group"><button class="btn btn-sm btn-blue" onclick="openBankaModal('${b.id}')">Düzenle</button><button class="btn btn-sm ${isConfirm ? 'btn-danger-confirm' : 'btn-danger'}" onclick="handleDeleteBanka('${b.id}')">${isConfirm ? 'Onayla?' : 'Sil'}</button></div>
+            </div>
+            <div class="mono" style="font-size:20px;font-weight:700;color:${bal >= 0 ? 'var(--green)' : 'var(--red)'};">${fmtMoney(bal, b.doviz)}</div>
+            <div class="mono" style="font-size:11px;color:var(--text-muted);">Açılış: ${fmtMoney(b.acilis_bakiye, b.doviz)}</div>
+          </div>`;
+        }).join('');
+
+    const rows = getActiveBankaHareketleri().filter(bh => !document.getElementById('filterBankaSelect').value || bh.banka_id === document.getElementById('filterBankaSelect').value);
+    const tbody = document.getElementById('bankaHareketlerBody');
+    if (!rows.length) { tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state">[ BANKA HAREKETİ BULUNMUYOR ]</div></td></tr>`; return; }
+    tbody.innerHTML = rows.map(bh => {
+      const curr = (myBankalar.find(b => b.id === bh.banka_id) || {}).doviz || 'TRY';
+      const isConfirm = pendingDeleteKey === 'bh_' + bh.id;
+      return `<tr>
+        <td class="mono">${bh.tarih}</td><td><strong>${bh.banka_adi}</strong></td>
+        <td><span class="pill ${bh.islem_turu === 'Giriş' ? 'pill-alacak' : 'pill-borc'}">${bh.islem_turu}</span></td>
+        <td class="mono">${bh.kaynak || 'Manuel'}</td><td>${bh.aciklama || '-'}</td>
+        <td class="num" style="color:var(--green);">${bh.islem_turu === 'Giriş' ? fmtMoney(bh.tutar, curr) : '-'}</td>
+        <td class="num" style="color:var(--red);">${bh.islem_turu === 'Çıkış' ? fmtMoney(bh.tutar, curr) : '-'}</td>
+        <td><button class="btn btn-sm ${isConfirm ? 'btn-danger-confirm' : 'btn-danger'}" onclick="handleDeleteBankaHareket('${bh.id}')">${isConfirm ? 'Onayla?' : 'Sil'}</button></td>
+      </tr>`;
+    }).join('');
   }
 
   function renderAll() {
@@ -2732,12 +2223,10 @@
     renderBankalar();
   }
 
-  // EXPORT / IMPORT
   function exportJSON() {
-    const blob = new Blob([JSON.stringify({ companies, ...state }, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `coklu_sirket_banka_yedek_${todayStr()}.json`;
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ companies, ...state }, null, 2)], { type: 'application/json' }));
+    a.download = `yedek_${todayStr()}.json`;
     a.click();
   }
 
@@ -2748,64 +2237,27 @@
     reader.onload = (ev) => {
       try {
         const parsed = JSON.parse(ev.target.result);
-        if (parsed.companies) {
-          companies = parsed.companies;
-          localStorage.setItem('ms_companies', JSON.stringify(companies));
-        }
-        state.cariler = parsed.cariler || [];
-        state.siparisler = parsed.siparisler || [];
-        state.teslimler = parsed.teslimler || [];
-        state.hareketler = parsed.hareketler || [];
-        state.bankalar = parsed.bankalar || [];
-        state.bankaHareketleri = parsed.bankaHareketleri || [];
+        if (parsed.companies) { companies = parsed.companies; localStorage.setItem('ms_companies', JSON.stringify(companies)); }
+        state.cariler = parsed.cariler || []; state.siparisler = parsed.siparisler || [];
+        state.teslimler = parsed.teslimler || []; state.hareketler = parsed.hareketler || [];
+        state.bankalar = parsed.bankalar || []; state.bankaHareketleri = parsed.bankaHareketleri || [];
         forceFullPush();
-      } catch (err) {
-        showBanner('Geçersiz JSON dosyası.', 'error');
-      }
+      } catch (err) { showBanner('Geçersiz JSON.', 'error'); }
     };
     reader.readAsText(file);
   }
 
   function exportCSV() {
-    const compName = getActiveCompanyObj().ad;
-    const headers = ['Sirket,Tarih,EvrakNo,Cari,Tip,Matrah,KDV,Borc,Alacak,Vade,Aciklama'];
-    const lines = getActiveHareketler().map(h =>
-      [`"${compName}"`, h.tarih, h.evrak_no, `"${h.cari_ad}"`, h.tip, h.matrah, h.kdv_oran, h.borc, h.alacak, h.vade_tarihi || '', `"${h.aciklama || ''}"`].join(',')
-    );
-    const blob = new Blob(['\uFEFF' + headers.concat(lines).join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const headers = ['Tarih,EvrakNo,Cari,Tip,Matrah,KDV,Borc,Alacak,Vade,Aciklama'];
+    const lines = getActiveHareketler().map(h => [h.tarih, h.evrak_no, `"${h.cari_ad}"`, h.tip, h.matrah, h.kdv_oran, h.borc, h.alacak, h.vade_tarihi || '', `"${h.aciklama || ''}"`].join(','));
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `${activeCompanyId}_jurnal_${todayStr()}.csv`;
+    a.href = URL.createObjectURL(new Blob(['\uFEFF' + headers.concat(lines).join('\n')], { type: 'text/csv;charset=utf-8;' }));
+    a.download = `${activeCompanyId}_${todayStr()}.csv`;
     a.click();
   }
 
-  // SHORTCUTS
-  document.addEventListener('keydown', (e) => {
-    if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) {
-      if (e.key === 'Escape') document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.add('hidden'));
-      return;
-    }
-    if (e.key === '1') switchTab('siparisler');
-    if (e.key === '2') switchTab('uretim');
-    if (e.key === '3') switchTab('jurnal');
-    if (e.key === '4') switchTab('cariler');
-    if (e.key === '5') switchTab('ekstre');
-    if (e.key === '6') switchTab('bankalar');
-    if (e.key.toLowerCase() === 's') { e.preventDefault(); openSiparisModal(); }
-    if (e.key.toLowerCase() === 't') { e.preventDefault(); openTeslimModal(); }
-    if (e.key.toLowerCase() === 'n') { e.preventDefault(); openHareketModal(); }
-    if (e.key.toLowerCase() === 'c') { e.preventDefault(); openCariModal(); }
-    if (e.key.toLowerCase() === 'b') { e.preventDefault(); openBankaModal(); }
-    if (e.key === '/') { e.preventDefault(); document.getElementById('globalSearch').focus(); }
-    if (e.key === 'Escape') document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.add('hidden'));
-  });
-
   window.addEventListener('online', () => runAutoSync(false));
-  window.addEventListener('offline', () => {
-    isCloudConnected = false;
-    updateConnectionUI('offline');
-    showBanner('İnternet kesildi. Offline modda çalışabilirsiniz; bağlantı gelince otomatik eşitlenecek.', 'error');
-  });
+  window.addEventListener('offline', () => { isCloudConnected = false; updateConnectionUI('offline'); });
 
   window.addEventListener('DOMContentLoaded', () => {
     const savedUrl = localStorage.getItem('ms_sb_url');
@@ -2816,8 +2268,7 @@
     renderAll();
     if (savedUrl && savedKey) runAutoSync(true);
     setInterval(() => {
-      const hasCreds = localStorage.getItem('ms_sb_url') && localStorage.getItem('ms_sb_key');
-      if (hasCreds && (!isCloudConnected || getPendingQueueCount() > 0)) runAutoSync(true);
+      if (localStorage.getItem('ms_sb_url') && localStorage.getItem('ms_sb_key') && (!isCloudConnected || getPendingQueueCount() > 0)) runAutoSync(true);
     }, 15000);
   });
 </script>
